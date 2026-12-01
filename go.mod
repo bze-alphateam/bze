@@ -3,6 +3,8 @@ module github.com/bze-alphateam/bze
 go 1.26
 
 replace (
+	// RPC/archive nodes only: tx_search loads only the requested page, rpc.timeout_search, height seek.
+	github.com/cometbft/cometbft => github.com/bze-alphateam/cometbft v0.38.26-bze-archive.1
 	// fix upstream GHSA-h395-qcrw-5vmq vulnerability.
 	github.com/gin-gonic/gin => github.com/gin-gonic/gin v1.7.0
 	// replace broken goleveldb
