@@ -623,3 +623,84 @@ func (suite *IntegrationTestSuite) TestCleanupTopUps_ReadsOnlyTheBatch() {
 		})
 	}
 }
+
+// The README's first "unless a cleanup deleted the records in between" case:
+// in one block memberA tops up while P0 is in voting (recorded), P0 is
+// cancelled, a cleanup deletes the record (nothing reads it) and P1 is
+// submitted. P1 counts the top-up, and it is inside P1's pinned denominator.
+// Catches: removeOpenSourceIndex dropped from removeOpenMarker
+// (store_proposal.go). The cancelled P0 then stays indexed, the cleanup keeps
+// the record and P1 counts 100.
+func (suite *IntegrationTestSuite) TestTopUp_SameBlockCloseCleanSubmit() {
+	for _, src := range stakeSources {
+		suite.Run(src.name, func() {
+			suite.SetupTest()
+			s := suite.createLiveStakeDao(1, []string{"1"}, stakeDenom)
+			suite.atBlock(5)
+			src.join(suite, s, memberA, 100)
+			suite.atBlock(8)
+			p0, err := suite.submit(memberB, 1, false)
+			suite.Require().NoError(err)
+
+			suite.atBlock(10)
+			src.increase(suite, s, memberA, 50)
+			suite.Require().Equal([]int64{10}, suite.topUpHeights(string(src.source), memberA))
+			suite.Require().NoError(suite.cancel(memberB, p0))
+			suite.Require().Equal(&types.MsgCleanupTopUpRecordsResponse{Read: 1, Deleted: 1}, suite.cleanupTopUps(string(src.source), memberA, 0, 0))
+			id, err := suite.submit(memberB, 1, false)
+			suite.Require().NoError(err)
+
+			// memberA's 150 and memberB's 1 in each source
+			suite.requireDenominator(id, 152)
+			suite.requirePower(memberA, id, 150)
+			suite.Require().NoError(suite.vote(memberA, id, types.VoteOption_YES))
+			suite.requireTally(id, 150, 0, 0)
+			suite.requireDenominator(id, 152)
+		})
+	}
+}
+
+// The README's second case: memberA's record on a source no DAO and no
+// proposal uses anymore is cleaned up after the exit; the re-join in the
+// block of a submission then writes no join record (nothing pins the source
+// and no record is left), so the re-joined stake counts on the proposal
+// submitted after the DAO uses the source again, inside its denominator.
+// Catches: the early return dropped from afterSourceJoin (hooks.go), a join
+// record on every join: the proposal would give the re-joined stake 0.
+func (suite *IntegrationTestSuite) TestTopUp_SameBlockExitCleanRejoinOnUnusedSource() {
+	for _, src := range stakeSources {
+		suite.Run(src.name, func() {
+			suite.SetupTest()
+			s := suite.createLiveStakeDao(1, []string{"1"}, stakeDenom)
+			suite.atBlock(5)
+			src.join(suite, s, memberA, 1000)
+			suite.atBlock(10)
+			p0, err := suite.submit(memberB, 1, false)
+			suite.Require().NoError(err)
+			suite.atBlock(160)
+			srIds, drDenom := otherElectorate(src)
+			suite.Require().NoError(suite.updateElectorate(daoAddress(1), 1, srIds, drDenom))
+
+			suite.atBlock(200)
+			src.increase(suite, s, memberA, 10)
+			suite.Require().Equal([]int64{200}, suite.topUpHeights(string(src.source), memberA))
+			suite.Require().NoError(suite.cancel(memberB, p0))
+			suite.Require().Zero(suite.k.GetSourcePins(suite.ctx, src.source))
+			src.exit(suite, s, memberA)
+			suite.Require().Equal(&types.MsgCleanupTopUpRecordsResponse{Read: 1, Deleted: 1}, suite.cleanupTopUps(string(src.source), memberA, 0, 0))
+			src.join(suite, s, memberA, 10)
+			_, found := suite.k.GetJoinRecord(suite.ctx, src.source, memberA)
+			suite.Require().False(found)
+
+			suite.Require().NoError(suite.updateElectorate(daoAddress(1), 1, []string{"1"}, stakeDenom))
+			id, err := suite.submit(memberB, 1, false)
+			suite.Require().NoError(err)
+			// memberA's 10 and memberB's 1 in each source
+			suite.requireDenominator(id, 12)
+			suite.requirePower(memberA, id, 10)
+			suite.Require().NoError(suite.vote(memberA, id, types.VoteOption_YES))
+			suite.requireTally(id, 10, 0, 0)
+			suite.requireDenominator(id, 12)
+		})
+	}
+}
