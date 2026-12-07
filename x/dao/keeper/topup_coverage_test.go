@@ -7,6 +7,9 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"go.uber.org/mock/gomock"
 
+	keepertest "github.com/bze-alphateam/bze/testutil/keeper"
+	"github.com/bze-alphateam/bze/x/dao/keeper"
+	dao "github.com/bze-alphateam/bze/x/dao/module"
 	"github.com/bze-alphateam/bze/x/dao/types"
 	rewardstypes "github.com/bze-alphateam/bze/x/rewards/types"
 )
@@ -286,4 +289,110 @@ func (suite *IntegrationTestSuite) TestCleanupTopUps_PreviousRecordIsTheNearestO
 			suite.requirePower(memberA, ids[1], 110)
 		})
 	}
+}
+
+// recordStrings renders top-up records as source/address/height/amount, so
+// lists compare by value whatever the internals of their math.Int.
+func recordStrings(records []types.TopUpRecord) []string {
+	out := make([]string, 0, len(records))
+	for _, record := range records {
+		out = append(out, fmt.Sprintf("%s/%s/%d/%s", record.Source, record.Address, record.Height, record.Amount))
+	}
+
+	return out
+}
+
+// Several records in one genesis: two sources, two addresses at one height,
+// two heights for one address and a zero amount. The export lists them all,
+// by source key (length first, so sr/1 before dr/ubze), address and height;
+// the state validates, survives the JSON codec, and after the import every
+// vote, exit, re-join, close and cleanup works on the imported records.
+// Catches: GetAllTopUpRecords (store_topup.go) exporting only the first
+// record (the list and the weights after the import differ), and `address`
+// dropped from the duplicate key in validateTopUpRecords (types/genesis.go):
+// memberA's and memberC's records at sr/1 height 11 would be refused.
+func (suite *IntegrationTestSuite) TestTopUp_GenesisWithSeveralRecords() {
+	sr, dr := stakeSources[0], stakeSources[1]
+	s := suite.createStakeDao()
+	stakeInBoth(s, memberB)
+	suite.atBlock(5)
+	for _, src := range stakeSources {
+		src.join(suite, s, memberA, 100)
+		src.join(suite, s, memberC, 40)
+	}
+	suite.atBlock(10)
+	first, err := suite.submit(memberB, 1, false)
+	suite.Require().NoError(err)
+	suite.atBlock(11)
+	sr.increase(suite, s, memberA, 50)
+	sr.increase(suite, s, memberC, 60)
+	dr.increase(suite, s, memberA, 50)
+	suite.atBlock(12)
+	second, err := suite.submit(memberB, 1, false)
+	suite.Require().NoError(err)
+	suite.atBlock(13)
+	sr.increase(suite, s, memberA, 25)
+	// no stake before the top-up (x/rewards never sends it): recorded as 0
+	suite.Require().NoError(suite.k.DenomRewardHooks().AfterDenomRewardIncrease(suite.ctx, stakeDenom, memberC.String(), math.NewInt(40), math.NewInt(40)))
+
+	want := []types.TopUpRecord{
+		{Source: "sr/1", Address: memberA.String(), Height: 11, Amount: math.NewInt(100)},
+		{Source: "sr/1", Address: memberA.String(), Height: 13, Amount: math.NewInt(150)},
+		{Source: "sr/1", Address: memberC.String(), Height: 11, Amount: math.NewInt(40)},
+		{Source: "dr/ubze", Address: memberA.String(), Height: 11, Amount: math.NewInt(100)},
+		{Source: "dr/ubze", Address: memberC.String(), Height: 13, Amount: math.ZeroInt()},
+	}
+	// first: memberA 100 + 100, memberC 40 + 0; second: memberA 150 + 150
+	// (no dr record at or after 12), memberC 100 + 0
+	requireWeights := func() {
+		suite.requirePower(memberA, first, 200)
+		suite.requirePower(memberC, first, 40)
+		suite.requirePower(memberA, second, 300)
+		suite.requirePower(memberC, second, 100)
+	}
+	requireWeights()
+
+	exported := dao.ExportGenesis(suite.ctx, suite.k)
+	suite.Require().Equal(recordStrings(want), recordStrings(exported.TopUpRecords))
+	suite.Require().NoError(exported.Validate())
+
+	cdc := keepertest.DaoCodec()
+	exportedJSON := cdc.MustMarshalJSON(exported)
+	var decoded types.GenesisState
+	cdc.MustUnmarshalJSON(exportedJSON, &decoded)
+	suite.Require().Equal(recordStrings(want), recordStrings(decoded.TopUpRecords))
+	suite.Require().NoError(decoded.Validate())
+
+	k, ctx := keepertest.DaoKeeper(suite.T(), keepertest.DaoCodec(), suite.router, suite.acc, suite.bank, suite.rewards, suite.trade)
+	dao.InitGenesis(ctx, &k, decoded)
+	suite.k = &k
+	suite.msgServer = keeper.NewMsgServerImpl(suite.k)
+	suite.ctx = ctx
+	suite.atBlock(14)
+	suite.Require().Equal(exportedJSON, cdc.MustMarshalJSON(dao.ExportGenesis(suite.ctx, suite.k)))
+	requireWeights()
+
+	suite.Require().NoError(suite.vote(memberA, first, types.VoteOption_YES))
+	suite.Require().NoError(suite.vote(memberC, first, types.VoteOption_NO))
+	suite.requireTally(first, 200, 40, 0)
+
+	// memberA leaves the staking reward and comes back with 30
+	sr.exit(suite, s, memberA)
+	suite.requireTally(first, 100, 40, 0)
+	suite.requireInvariants(first, memberA, memberC)
+	suite.atBlock(15)
+	sr.join(suite, s, memberA, 30)
+	suite.requirePower(memberA, first, 100)
+	suite.requirePower(memberA, second, 150)
+
+	// the second proposal closes; memberA's staking reward records are at or
+	// below its join record, the others are read by the first proposal
+	suite.Require().NoError(suite.cancel(memberB, second))
+	suite.Require().Equal(&types.MsgCleanupTopUpRecordsResponse{Read: 2, Deleted: 2}, suite.cleanupTopUps("sr/1", memberA, 0, 0))
+	suite.Require().Equal(&types.MsgCleanupTopUpRecordsResponse{Read: 1}, suite.cleanupTopUps("sr/1", memberC, 0, 0))
+	suite.Require().Equal(&types.MsgCleanupTopUpRecordsResponse{Read: 1}, suite.cleanupTopUps("dr/ubze", memberA, 0, 0))
+	suite.Require().Equal(&types.MsgCleanupTopUpRecordsResponse{Read: 1}, suite.cleanupTopUps("dr/ubze", memberC, 0, 0))
+	suite.Require().Equal(recordStrings(want[2:]), recordStrings(suite.k.GetAllTopUpRecords(suite.ctx)))
+	suite.requirePower(memberC, first, 40)
+	suite.requireTally(first, 100, 40, 0)
 }

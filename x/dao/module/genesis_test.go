@@ -251,8 +251,11 @@ func genesisBallots() []types.Ballot {
 
 // proposalsGenesis is the full state: the DAOs, proposals and ballots above,
 // the vote index of memberA's shares on 2 plus leftovers of finished 5 and
-// cleaned-up 6, join records (one on a source no longer pinned) and the pins
-// of the DAOs and of proposal 2. Every list is in export order.
+// cleaned-up 6, join records (one on a source no longer pinned), the pins of
+// the DAOs and of proposal 2, and top-up records: two sources, two addresses
+// at one height, two heights for one address and a zero amount. Every list is
+// in export order (top-up records by length-prefixed source, so sr/3 before
+// dr/ubze, then address and height).
 func proposalsGenesis(t *testing.T) types.GenesisState {
 	gs := types.GenesisState{
 		Params:           types.DefaultParams(),
@@ -273,6 +276,12 @@ func proposalsGenesis(t *testing.T) types.GenesisState {
 			{Source: "sr/3", Address: memberB.String(), Height: 150},
 		},
 		Pins: []types.PinCount{{Source: "dr/ubze", Count: 2}, {Source: "sr/3", Count: 3}, {Source: "sr/7", Count: 1}},
+		TopUpRecords: []types.TopUpRecord{
+			{Source: "sr/3", Address: memberA.String(), Height: 103, Amount: math.NewInt(4)},
+			{Source: "sr/3", Address: memberA.String(), Height: 120, Amount: math.ZeroInt()},
+			{Source: "sr/3", Address: memberB.String(), Height: 103, Amount: math.NewInt(9)},
+			{Source: "dr/ubze", Address: memberA.String(), Height: 103, Amount: math.NewInt(6)},
+		},
 	}
 	require.NoError(t, gs.Validate())
 
@@ -341,6 +350,13 @@ func TestGenesis_ProposalsRoundTrip(t *testing.T) {
 	record, found := fresh.GetJoinRecord(freshCtx, types.StakingRewardSource("3"), memberB)
 	require.True(t, found)
 	require.Equal(t, int64(150), record.Height)
+
+	// every top-up record is imported, not only the first (the export above
+	// would differ too)
+	require.Equal(t, genesisState.TopUpRecords, fresh.GetAllTopUpRecords(freshCtx))
+	res, err := fresh.TopUpRecords(freshCtx, &types.QueryTopUpRecordsRequest{Source: "sr/3", Address: memberA.String()})
+	require.NoError(t, err)
+	require.Equal(t, genesisState.TopUpRecords[:2], res.Records)
 }
 
 // I1: the import fails unless the dao module account holds at least the

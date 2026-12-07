@@ -222,6 +222,12 @@ func TestGenesisState_Validate(t *testing.T) {
 				{Source: "dr/ubze", Address: member, Height: 5, Amount: math.NewInt(1)},
 			}
 		}},
+		{desc: "top-up records of two addresses at one height", mutate: func(gs *types.GenesisState) {
+			gs.TopUpRecords = []types.TopUpRecord{
+				{Source: "sr/1", Address: member, Height: 5, Amount: math.NewInt(30)},
+				{Source: "sr/1", Address: sdk.AccAddress("dao_member_b________").String(), Height: 5, Amount: math.NewInt(40)},
+			}
+		}},
 		{desc: "duplicate top-up record", mutate: func(gs *types.GenesisState) {
 			gs.TopUpRecords = []types.TopUpRecord{
 				{Source: "sr/1", Address: member, Height: 5, Amount: math.NewInt(30)},
