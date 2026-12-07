@@ -71,6 +71,7 @@ func TestRegisterServices_RoutesMsgAndQuery(t *testing.T) {
 	require.NotNil(t, qr.Route("/bze.dao.Query/Ballot"))
 	require.NotNil(t, qr.Route("/bze.dao.Query/VotingPower"))
 	require.NotNil(t, qr.Route("/bze.dao.Query/JoinRecord"))
+	require.NotNil(t, qr.Route("/bze.dao.Query/TopUpRecords"))
 	require.NotNil(t, qr.Route("/bze.dao.Query/Daos"))
 	require.NotNil(t, qr.Route("/bze.dao.Query/DaosByAdmin"))
 	require.NotNil(t, qr.Route("/bze.dao.Query/Proposals"))
@@ -83,7 +84,7 @@ func TestAutoCLIOptions(t *testing.T) {
 	opts := dao.AppModule{}.AutoCLIOptions()
 
 	require.Equal(t, "bze.dao.Query", opts.Query.Service)
-	require.Len(t, opts.Query.RpcCommandOptions, 12)
+	require.Len(t, opts.Query.RpcCommandOptions, 13)
 	require.Equal(t, "Params", opts.Query.RpcCommandOptions[0].RpcMethod)
 	require.Equal(t, "params", opts.Query.RpcCommandOptions[0].Use)
 	for i, want := range []struct {
@@ -97,6 +98,7 @@ func TestAutoCLIOptions(t *testing.T) {
 		{"Ballot", "ballot [proposal-id] [voter]", []string{"proposal_id", "voter"}},
 		{"VotingPower", "voting-power [dao-id] [address]", []string{"dao_id", "address"}},
 		{"JoinRecord", "join-record [source] [address]", []string{"source", "address"}},
+		{"TopUpRecords", "top-up-records [source]", []string{"source"}},
 		{"Daos", "daos", nil},
 		{"DaosByAdmin", "daos-by-admin [admin]", []string{"admin"}},
 		{"Proposals", "proposals [dao-id]", []string{"dao_id"}},
@@ -112,7 +114,7 @@ func TestAutoCLIOptions(t *testing.T) {
 	}
 
 	require.Equal(t, "bze.dao.Msg", opts.Tx.Service)
-	require.Len(t, opts.Tx.RpcCommandOptions, 15)
+	require.Len(t, opts.Tx.RpcCommandOptions, 16)
 	updateParams := opts.Tx.RpcCommandOptions[0]
 	require.Equal(t, "UpdateParams", updateParams.RpcMethod)
 	require.Equal(t, "update-params [params]", updateParams.Use)
@@ -201,7 +203,17 @@ func TestAutoCLIOptions(t *testing.T) {
 	require.Equal(t, "proposal_id", cleanup.PositionalArgs[0].ProtoField)
 	require.Contains(t, cleanup.FlagOptions, "limit")
 
-	updateConfig := opts.Tx.RpcCommandOptions[11]
+	cleanupTopUps := opts.Tx.RpcCommandOptions[11]
+	require.Equal(t, "CleanupTopUpRecords", cleanupTopUps.RpcMethod)
+	require.Equal(t, "cleanup-top-up-records [source] [address]", cleanupTopUps.Use)
+	require.False(t, cleanupTopUps.GovProposal)
+	require.Len(t, cleanupTopUps.PositionalArgs, 2)
+	require.Equal(t, "source", cleanupTopUps.PositionalArgs[0].ProtoField)
+	require.Equal(t, "address", cleanupTopUps.PositionalArgs[1].ProtoField)
+	require.Contains(t, cleanupTopUps.FlagOptions, "start_height")
+	require.Contains(t, cleanupTopUps.FlagOptions, "limit")
+
+	updateConfig := opts.Tx.RpcCommandOptions[12]
 	require.Equal(t, "UpdateDaoConfig", updateConfig.RpcMethod)
 	require.Equal(t, "update-dao-config [dao-id] [config]", updateConfig.Use)
 	require.False(t, updateConfig.GovProposal)
@@ -209,7 +221,7 @@ func TestAutoCLIOptions(t *testing.T) {
 	require.Equal(t, "dao_id", updateConfig.PositionalArgs[0].ProtoField)
 	require.Equal(t, "config", updateConfig.PositionalArgs[1].ProtoField)
 
-	updateMetadata := opts.Tx.RpcCommandOptions[12]
+	updateMetadata := opts.Tx.RpcCommandOptions[13]
 	require.Equal(t, "UpdateMetadata", updateMetadata.RpcMethod)
 	require.Equal(t, "update-metadata [dao-id] [name] [description]", updateMetadata.Use)
 	require.False(t, updateMetadata.GovProposal)
@@ -218,7 +230,7 @@ func TestAutoCLIOptions(t *testing.T) {
 	require.Equal(t, "name", updateMetadata.PositionalArgs[1].ProtoField)
 	require.Equal(t, "description", updateMetadata.PositionalArgs[2].ProtoField)
 
-	updateElectorate := opts.Tx.RpcCommandOptions[13]
+	updateElectorate := opts.Tx.RpcCommandOptions[14]
 	require.Equal(t, "UpdateElectorate", updateElectorate.RpcMethod)
 	require.Equal(t, "update-electorate [dao-id] [electorate]", updateElectorate.Use)
 	require.False(t, updateElectorate.GovProposal)
@@ -227,7 +239,7 @@ func TestAutoCLIOptions(t *testing.T) {
 	require.Equal(t, "electorate", updateElectorate.PositionalArgs[1].ProtoField)
 
 	// add and remove are repeated fields, so autocli reads them as --add and --remove flags
-	updateMembers := opts.Tx.RpcCommandOptions[14]
+	updateMembers := opts.Tx.RpcCommandOptions[15]
 	require.Equal(t, "UpdateMembers", updateMembers.RpcMethod)
 	require.Equal(t, "update-members [dao-id] --add [address] --remove [address]", updateMembers.Use)
 	require.False(t, updateMembers.GovProposal)
