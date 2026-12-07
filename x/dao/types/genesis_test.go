@@ -201,6 +201,20 @@ func TestGenesisState_Validate(t *testing.T) {
 		{desc: "join record with a negative height", mutate: func(gs *types.GenesisState) {
 			gs.JoinRecords = []types.JoinRecord{{Source: "sr/1", Address: member, Height: -1}}
 		}, wantErr: "negative height"},
+		{desc: "pinned source of the longest key length", mutate: func(gs *types.GenesisState) {
+			gs.Proposals[1].PinnedElectorate = &types.StakeElectorate{SrIds: []string{strings.Repeat("9", types.MaxSourceKeyLength-3)}}
+		}},
+		{desc: "pinned source longer than a key part, proposal in voting", mutate: func(gs *types.GenesisState) {
+			voting := validProposal(9, 2, types.ProposalStatus_VOTING)
+			voting.PinnedElectorate = &types.StakeElectorate{SrIds: []string{strings.Repeat("9", types.MaxSourceKeyLength-2)}}
+			gs.Proposals[1] = voting
+		}, wantErr: "proposal 9: pinned_electorate: source sr/99999999999999999... is longer than 255 bytes"},
+		{desc: "dao source longer than a key part", mutate: func(gs *types.GenesisState) {
+			gs.Daos[1].Electorate = &types.StakeElectorate{DrDenom: strings.Repeat("u", types.MaxSourceKeyLength)}
+		}, wantErr: "dao 2: electorate: source dr/uuuuuuuuuuuuuuuuu... is longer than 255 bytes"},
+		{desc: "top-up record source longer than a key part", mutate: func(gs *types.GenesisState) {
+			gs.TopUpRecords = []types.TopUpRecord{{Source: "dr/" + strings.Repeat("u", types.MaxSourceKeyLength), Address: member, Height: 5, Amount: math.NewInt(1)}}
+		}, wantErr: "source is longer than 255 bytes"},
 		{desc: "top-up records, one with amount 0", mutate: func(gs *types.GenesisState) {
 			gs.TopUpRecords = []types.TopUpRecord{
 				{Source: "sr/8", Address: member, Height: 5, Amount: math.NewInt(30)},

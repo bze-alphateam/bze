@@ -844,3 +844,32 @@ func (suite *IntegrationTestSuite) TestTopUp_GenesisRoundTrip() {
 		})
 	}
 }
+
+// The boundaries at a submit height. Two top-ups in the block of a
+// submission, after it: the first records the stake from before it at that
+// height, the second finds that record at the newest open submit height and
+// writes nothing. The cleanup keeps the record, because the proposal
+// submitted at its height reads it.
+func (suite *IntegrationTestSuite) TestTopUp_TwoTopUpsAtTheSubmitHeight() {
+	for _, src := range stakeSources {
+		suite.Run(src.name, func() {
+			suite.SetupTest()
+			s := suite.createStakeDao()
+			stakeInBoth(s, memberB)
+			suite.atBlock(5)
+			src.join(suite, s, memberA, 100)
+			suite.atBlock(10)
+			id, err := suite.submit(memberB, 1, false)
+			suite.Require().NoError(err)
+			src.increase(suite, s, memberA, 10)
+			src.increase(suite, s, memberA, 10)
+
+			want := []types.TopUpRecord{{Source: string(src.source), Address: memberA.String(), Height: 10, Amount: math.NewInt(100)}}
+			suite.Require().Equal(want, suite.topUpRecords(string(src.source), memberA))
+			res := suite.cleanupTopUps(string(src.source), memberA, 0, 0)
+			suite.Require().Equal(&types.MsgCleanupTopUpRecordsResponse{Read: 1}, res)
+			suite.Require().Equal(want, suite.topUpRecords(string(src.source), memberA))
+			suite.requirePower(memberA, id, 100)
+		})
+	}
+}

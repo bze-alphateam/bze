@@ -27,7 +27,7 @@ func (msg *MsgCleanupTopUpRecords) ValidateBasic() error {
 
 	// source keys are length-prefixed in the store
 	if !ValidSourceKeyLength(msg.Source) {
-		return errorsmod.Wrapf(sdkerrors.ErrInvalidRequest, "source is longer than %d bytes", len(msg.Source))
+		return errorsmod.Wrapf(sdkerrors.ErrInvalidRequest, "source is longer than %d bytes", MaxSourceKeyLength)
 	}
 
 	addr, err := sdk.AccAddressFromBech32(msg.Address)

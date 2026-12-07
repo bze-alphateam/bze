@@ -330,7 +330,7 @@ func (gs GenesisState) validateTopUpRecords() error {
 		}
 
 		if !ValidSourceKeyLength(record.Source) {
-			return fmt.Errorf("top-up record of %s: source is longer than %d bytes", record.Address, len(record.Source))
+			return fmt.Errorf("top-up record of %s: source is longer than %d bytes", record.Address, MaxSourceKeyLength)
 		}
 
 		addr, err := sdk.AccAddressFromBech32(record.Address)
@@ -473,6 +473,12 @@ func validateGenesisProposal(proposal Proposal) error {
 		}
 	}
 
+	// the import writes a store key for each pinned source of a proposal in
+	// voting, and the key length-prefixes the source
+	if err := validateSourceKeyLengths(proposal.PinnedElectorate); err != nil {
+		return errorsmod.Wrap(err, "pinned_electorate")
+	}
+
 	return nil
 }
 
@@ -530,6 +536,11 @@ func validateGenesisDao(dao Dao) error {
 
 		return validateStaticElectorate(dao.Members, dao.Electorate)
 	case DaoType_DAO_TYPE_STAKE:
+		// later proposals pin these sources and key them length-prefixed
+		if err := validateSourceKeyLengths(dao.Electorate); err != nil {
+			return errorsmod.Wrap(err, "electorate")
+		}
+
 		return validateStakeElectorate(dao.Members, dao.Electorate)
 	default:
 		return errorsmod.Wrapf(ErrInvalidDaoType, "unknown dao type %d", dao.Type)

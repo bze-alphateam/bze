@@ -142,7 +142,7 @@ func (k Keeper) TopUpRecords(goCtx context.Context, req *types.QueryTopUpRecords
 	}
 
 	if !types.ValidSourceKeyLength(req.Source) {
-		return nil, status.Errorf(codes.InvalidArgument, "source is longer than %d bytes", len(req.Source))
+		return nil, status.Errorf(codes.InvalidArgument, "source is longer than %d bytes", types.MaxSourceKeyLength)
 	}
 
 	source := []byte(req.Source)

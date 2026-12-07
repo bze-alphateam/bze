@@ -209,3 +209,71 @@ func TestDaoDenomRewardHooks_TopUp(t *testing.T) {
 	proposal, _ = bApp.DaoKeeper.GetProposal(ctx, later)
 	require.Equal(t, math.NewInt(1_000), proposal.Yes)
 }
+
+// MsgCleanupTopUpRecords on the real x/rewards keeper, for a staking reward
+// and the Denom Reward: a record the open proposal reads is kept while the
+// address participates, and deleted once it exits.
+func TestDaoCleanupTopUpRecords_RealRewardsKeeper(t *testing.T) {
+	cleaner := sdk.AccAddress("dao_cleaner_________")
+	for _, tc := range []struct {
+		name   string
+		source string
+		join   func(staker sdk.AccAddress, amount int64) sdk.Msg
+		exit   func(staker sdk.AccAddress) sdk.Msg
+	}{
+		{
+			name:   "staking reward",
+			source: "sr/1",
+			join: func(staker sdk.AccAddress, amount int64) sdk.Msg {
+				return rewardstypes.NewMsgJoinStaking(staker.String(), "1", math.NewInt(amount).String())
+			},
+			exit: func(staker sdk.AccAddress) sdk.Msg { return rewardstypes.NewMsgExitStaking(staker.String(), "1") },
+		},
+		{
+			name:   "denom reward",
+			source: "dr/ubze",
+			join: func(staker sdk.AccAddress, amount int64) sdk.Msg {
+				return rewardstypes.NewMsgJoinDenomReward(staker.String(), "ubze", math.NewInt(amount))
+			},
+			exit: func(staker sdk.AccAddress) sdk.Msg {
+				return &rewardstypes.MsgExitDenomReward{Creator: staker.String(), Denom: "ubze"}
+			},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			staker := sdk.AccAddress("dao_staker__________")
+			bApp, ctx := newStakeDaoApp(t, staker)
+			cleanup := func() {
+				t.Helper()
+				_, err := runAsTx(bApp, ctx, daotypes.NewMsgCleanupTopUpRecords(cleaner.String(), tc.source, staker.String(), 0, 0))
+				require.NoError(t, err)
+			}
+
+			ctx = ctx.WithBlockHeight(3)
+			_, err := runAsTx(bApp, ctx, tc.join(staker, 400))
+			require.NoError(t, err)
+			ctx = ctx.WithBlockHeight(4)
+			open := submitAndVote(t, bApp, ctx, staker)
+			ctx = ctx.WithBlockHeight(5)
+			_, err = runAsTx(bApp, ctx, tc.join(staker, 600))
+			require.NoError(t, err)
+			requireTopUpRecord(t, bApp, ctx, tc.source, staker, 5, 400)
+
+			cleanup()
+			requireTopUpRecord(t, bApp, ctx, tc.source, staker, 5, 400)
+			power, err := bApp.DaoKeeper.VotingPower(ctx, &daotypes.QueryVotingPowerRequest{DaoId: 2, Address: staker.String()})
+			require.NoError(t, err)
+			require.Len(t, power.Proposals, 1)
+			require.Equal(t, open, power.Proposals[0].ProposalId)
+			require.Equal(t, math.NewInt(400), power.Proposals[0].EligibleWeight)
+
+			ctx = ctx.WithBlockHeight(6)
+			_, err = runAsTx(bApp, ctx, tc.exit(staker))
+			require.NoError(t, err)
+			cleanup()
+			res, err := bApp.DaoKeeper.TopUpRecords(ctx, &daotypes.QueryTopUpRecordsRequest{Source: tc.source, Address: staker.String()})
+			require.NoError(t, err)
+			require.Empty(t, res.Records)
+		})
+	}
+}

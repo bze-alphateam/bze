@@ -150,10 +150,25 @@ func TopUpKey(source []byte, addr sdk.AccAddress, height int64) []byte {
 	return append(TopUpPrefix(source, addr), sdk.Uint64ToBigEndian(uint64(height))...)
 }
 
+// MaxSourceKeyLength is the longest source a length-prefixed key part holds.
+const MaxSourceKeyLength = address.MaxAddrLen
+
 // ValidSourceKeyLength reports whether the source fits a length-prefixed key
-// part (at most 255 bytes).
+// part (at most MaxSourceKeyLength bytes).
 func ValidSourceKeyLength(source string) bool {
-	return len(source) <= address.MaxAddrLen
+	return len(source) <= MaxSourceKeyLength
+}
+
+// validateSourceKeyLengths checks that every source of the electorate fits a
+// length-prefixed key part.
+func validateSourceKeyLengths(electorate *StakeElectorate) error {
+	for _, source := range electorate.Sources() {
+		if !ValidSourceKeyLength(string(source)) {
+			return fmt.Errorf("source %.20s... is longer than %d bytes", source, MaxSourceKeyLength)
+		}
+	}
+
+	return nil
 }
 
 // ProposalBallotsPrefix is the part of BallotKeyPrefix keys that holds one
