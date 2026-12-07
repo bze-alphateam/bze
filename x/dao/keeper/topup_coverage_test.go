@@ -750,3 +750,193 @@ func (suite *IntegrationTestSuite) TestTopUp_ZeroRecordLeavesOneShare() {
 		})
 	}
 }
+
+// A DAO drops a source while a proposal that pinned it is in voting; a
+// top-up there is still recorded, and the proposal still counts the stake
+// from before it.
+// Catches: the open-proposal index following the DAO's current electorate
+// instead of the proposal's pinned one (setOpenSourceIndex or
+// removeOpenSourceIndex in store_open_source.go reading the DAO, or
+// UpdateElectorate touching the index): the top-up would find nothing in
+// voting and the proposal would count 150.
+func (suite *IntegrationTestSuite) TestTopUp_SourceDroppedWhileAProposalIsOpen() {
+	for _, src := range stakeSources {
+		suite.Run(src.name, func() {
+			suite.SetupTest()
+			s := suite.createLiveStakeDao(1, []string{"1"}, stakeDenom)
+			suite.atBlock(5)
+			src.join(suite, s, memberA, 100)
+			suite.atBlock(10)
+			id, err := suite.submit(memberB, 1, false)
+			suite.Require().NoError(err)
+
+			suite.atBlock(11)
+			srIds, drDenom := otherElectorate(src)
+			suite.Require().NoError(suite.updateElectorate(daoAddress(1), 1, srIds, drDenom))
+			suite.Require().Equal(uint64(1), suite.k.GetSourcePins(suite.ctx, src.source), "only the proposal pins the source")
+
+			suite.atBlock(12)
+			src.increase(suite, s, memberA, 50)
+			suite.Require().Equal([]int64{12}, suite.topUpHeights(string(src.source), memberA))
+			suite.requirePower(memberA, id, 100)
+			suite.Require().NoError(suite.vote(memberA, id, types.VoteOption_YES))
+			suite.requireTally(id, 100, 0, 0)
+			suite.requireDenominator(id, 102)
+		})
+	}
+}
+
+// srJoin joins a staking reward through x/rewards: the participant changes
+// and the Join hook fires.
+func (suite *IntegrationTestSuite) srJoin(s stakes, rewardId string, addr sdk.AccAddress, amount int64) {
+	s.joinSr(rewardId, addr, amount)
+	suite.Require().NoError(suite.k.StakingRewardHooks().AfterStakingRewardJoin(suite.ctx, rewardId, addr.String(), math.NewInt(amount), stakeDenom))
+}
+
+// srIncrease tops up a staking reward through x/rewards.
+func (suite *IntegrationTestSuite) srIncrease(s stakes, rewardId string, addr sdk.AccAddress, added int64) {
+	total := s.sr[rewardId][addr.String()] + added
+	s.joinSr(rewardId, addr, total)
+	suite.Require().NoError(suite.k.StakingRewardHooks().AfterStakingRewardIncrease(suite.ctx, rewardId, addr.String(), math.NewInt(added), math.NewInt(total), stakeDenom))
+}
+
+// Two staking rewards and the Denom Reward, topped up at different heights:
+// each top-up records only its own source, and never changes the weight
+// another source gives (10 + 20 + 30 on the open proposal throughout).
+// Catches: the source left out of the top-up record key (TopUpPrefix in
+// types/keys.go) or the wrong source passed to the records in
+// afterSourceTopUp: staking reward 5's record of 20 would then cap staking
+// reward 1 or the Denom Reward too.
+func (suite *IntegrationTestSuite) TestTopUp_SourcesKeepTheirOwnRecords() {
+	s := suite.createLiveStakeDao(1, []string{"1", "5"}, stakeDenom)
+	suite.atBlock(5)
+	suite.srJoin(s, "1", memberA, 10)
+	suite.srJoin(s, "5", memberA, 20)
+	stakeSources[1].join(suite, s, memberA, 30)
+	suite.atBlock(10)
+	id, err := suite.submit(memberB, 1, false)
+	suite.Require().NoError(err)
+	// memberA's 60 and memberB's 1 in each of the three sources
+	suite.requireDenominator(id, 63)
+	suite.requirePower(memberA, id, 60)
+
+	suite.atBlock(11)
+	suite.srIncrease(s, "5", memberA, 100)
+	suite.requirePower(memberA, id, 60)
+	suite.atBlock(12)
+	suite.srIncrease(s, "1", memberA, 5)
+	stakeSources[1].increase(suite, s, memberA, 7)
+	suite.requirePower(memberA, id, 60)
+
+	suite.Require().Equal([]string{"sr/5/" + memberA.String() + "/11/20"}, recordStrings(suite.topUpRecords("sr/5", memberA)))
+	suite.Require().Equal([]string{"sr/1/" + memberA.String() + "/12/10"}, recordStrings(suite.topUpRecords("sr/1", memberA)))
+	suite.Require().Equal([]string{"dr/ubze/" + memberA.String() + "/12/30"}, recordStrings(suite.topUpRecords("dr/ubze", memberA)))
+
+	suite.Require().NoError(suite.vote(memberA, id, types.VoteOption_YES))
+	ballot, _ := suite.k.GetBallot(suite.ctx, id, memberA)
+	suite.Require().Equal([]types.BallotShare{
+		{Source: "sr/1", Amount: math.NewInt(10)},
+		{Source: "sr/5", Amount: math.NewInt(20)},
+		{Source: "dr/ubze", Amount: math.NewInt(30)},
+	}, ballot.Shares)
+	suite.requireTally(id, 60, 0, 0)
+	suite.requireDenominator(id, 63)
+
+	suite.atBlock(13)
+	later, err := suite.submit(memberB, 1, false)
+	suite.Require().NoError(err)
+	suite.requirePower(memberA, later, 15+120+37)
+	suite.requireDenominator(later, 15+120+37+3)
+}
+
+// Index entries and records of sr/1 next to those of sr/10 (whose key starts
+// with the same bytes), and heights above 255 and 65,535, where the
+// big-endian height bytes change length of significance.
+// Catches: SourcePrefix (types/keys.go) without its length prefix: the
+// sr/1 lookups would then also see sr/10's entries, and a top-up on sr/1
+// while only sr/10 has a proposal in voting would be recorded. And a
+// little-endian heightKey (store_topup.go) or OpenSourceHeightKey: the record
+// at 256 would sort below the submit height 250 and the proposal at 250 would
+// count the whole stake.
+func (suite *IntegrationTestSuite) TestTopUp_SourceAndHeightKeyOrdering() {
+	s := suite.createLiveStakeDao(1, []string{"1"}, "")
+	suite.createLiveStakeDao(2, []string{"10"}, "")
+	suite.atBlock(5)
+	suite.srJoin(s, "1", memberA, 100)
+	suite.srJoin(s, "10", memberA, 100)
+
+	suite.atBlock(10)
+	onTen, err := suite.submit(memberB, 2, false)
+	suite.Require().NoError(err)
+	suite.atBlock(11)
+	suite.srIncrease(s, "1", memberA, 50)
+	suite.srIncrease(s, "10", memberA, 50)
+	suite.Require().Empty(suite.topUpRecords("sr/1", memberA), "no proposal is in voting on sr/1")
+	suite.Require().Equal([]int64{11}, suite.topUpHeights("sr/10", memberA))
+
+	suite.atBlock(250)
+	early, err := suite.submit(memberB, 1, false)
+	suite.Require().NoError(err)
+	suite.atBlock(256)
+	suite.srIncrease(s, "1", memberA, 10)
+	suite.atBlock(65_000)
+	late, err := suite.submit(memberB, 1, false)
+	suite.Require().NoError(err)
+	suite.atBlock(65_536)
+	suite.srIncrease(s, "1", memberA, 10)
+	suite.Require().Equal([]string{
+		"sr/1/" + memberA.String() + "/256/150",
+		"sr/1/" + memberA.String() + "/65536/160",
+	}, recordStrings(suite.topUpRecords("sr/1", memberA)))
+	res, err := suite.k.TopUpRecords(suite.ctx, &types.QueryTopUpRecordsRequest{Source: "sr/1"})
+	suite.Require().NoError(err)
+	suite.Require().Len(res.Records, 2, "sr/10's record is not listed under sr/1")
+
+	suite.atBlock(70_000)
+	suite.Require().Equal(&types.MsgCleanupTopUpRecordsResponse{Read: 2}, suite.cleanupTopUps("sr/1", memberA, 0, 0))
+	suite.Require().Equal(&types.MsgCleanupTopUpRecordsResponse{Read: 1}, suite.cleanupTopUps("sr/10", memberA, 0, 0))
+	suite.requirePower(memberA, early, 150)
+	suite.requirePower(memberA, late, 160)
+	suite.requirePower(memberA, onTen, 100)
+}
+
+// The DAO's own stake is left out of a proposal's denominator in full, with a
+// join record at the submit height and with a top-up record at it: the
+// reference height math.MaxInt64 in voterStake makes no record apply.
+// Catches: that reference becoming ctx.BlockHeight() (electorate.go). The
+// DAO's 60 joined in the submit block would then count 0 as its own stake
+// (denominator 102 instead of 42), and after its top-up only the 60 recorded
+// would (denominator 82 instead of 42).
+func (suite *IntegrationTestSuite) TestTopUp_DaoOwnStakeLeftOutWithItsRecords() {
+	src := stakeSources[0]
+	s := suite.createLiveStakeDao(1, []string{"1"}, stakeDenom)
+	suite.atBlock(5)
+	src.join(suite, s, memberA, 40)
+	suite.atBlock(8)
+	_, err := suite.submit(memberB, 1, false)
+	suite.Require().NoError(err)
+
+	suite.atBlock(9)
+	src.join(suite, s, daoAddress(1), 60)
+	record, found := suite.k.GetJoinRecord(suite.ctx, src.source, daoAddress(1))
+	suite.Require().True(found)
+	suite.Require().Equal(int64(9), record.Height)
+	atJoin, err := suite.submit(memberB, 1, false)
+	suite.Require().NoError(err)
+	// memberA's 40 and memberB's 1 in each source; the DAO's stake is out
+	suite.requireDenominator(atJoin, 42)
+
+	suite.atBlock(10)
+	src.increase(suite, s, daoAddress(1), 40)
+	suite.Require().Equal([]int64{10}, suite.topUpHeights(string(src.source), daoAddress(1)))
+	atTopUp, err := suite.submit(memberB, 1, false)
+	suite.Require().NoError(err)
+	suite.requireDenominator(atTopUp, 42)
+
+	power := suite.votingPower(1, daoAddress(1).String())
+	suite.Require().True(power.Current.IsZero())
+	suite.Require().Len(power.Proposals, 3)
+	for _, proposal := range power.Proposals {
+		suite.Require().True(proposal.EligibleWeight.IsZero(), "proposal %d", proposal.ProposalId)
+	}
+}
