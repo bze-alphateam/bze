@@ -62,6 +62,7 @@ make e2e-dao-multisource           # x/dao: a stake voter in two staking rewards
 make e2e-dao-expedite               # x/dao: a static-list DAO settles an expedited proposal at once, a stake DAO waits for min_expedite_delay (~4 min)
 make e2e-guardian-council           # x/guardian + x/dao: gov makes a static-list DAO the guardian, its expedited proposal disables MsgSend, its send proposal fails until gov resets (~4 min)
 make e2e-guardian-halt-chain        # x/guardian: a stranger cannot halt, the guardian's halt replaces the release plan and stops the chain (~3 min)
+make e2e-guardian-halt-chain-restart # x/guardian: 3 validators halted by the guardian, restarted skipping the halt height (blocks past it, plan cleared, state kept), restarted without the skip, then halted by governance and restarted the same way (~6 min)
 make e2e-upgrade                    # chain upgrade from the previous release (see below)
 cd interchaintest && go test -v -run TestSmoke ./...
 ```
@@ -111,12 +112,18 @@ the validators on the candidate image and checks:
 - one tx per custom module works on the candidate;
 - the checks of the handler itself, in `upgradeChecks` (`upgrade_test.go`),
   keyed by upgrade name. A release that adds a handler adds its entry.
+- last, the release's own features on the upgraded state (`onUpgraded` of
+  the entry). For v8.3.0: governance makes a test wallet the guardian, which
+  tightens the handler's ubze rate limit (a raise is refused), closes the
+  channel opened before the upgrade (a transfer is refused), disables
+  `MsgMultiSend` (refused, `MsgSend` still lands) and pauses the automation,
+  which governance resumes.
 
 Steps, for a candidate `vX.Y.Z` whose previous release is `vP`:
 
 1. Build the previous release: `make e2e-image-ref REF=vP` (gives `bze:vP`).
 2. Build the candidate: `make e2e-image` (the working tree, as `bze:local`).
-3. Run the suite (about 6 minutes):
+3. Run the suite (about 8 minutes):
 
    ```bash
    E2E_UPGRADE_FROM=vP E2E_UPGRADE_NAME=vX.Y.Z make e2e-upgrade

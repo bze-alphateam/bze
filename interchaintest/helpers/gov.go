@@ -58,6 +58,18 @@ func SubmitAndPassProposal(ctx context.Context, c *cosmos.CosmosChain, proposer 
 // SubmitAndPassProposalWith is SubmitAndPassProposal with options for the
 // submit tx (e.g. WithGas for releases where --gas auto does not work).
 func SubmitAndPassProposalWith(ctx context.Context, c *cosmos.CosmosChain, proposer ibc.Wallet, opts []TxOption, proposal any) (uint64, error) {
+	id, err := SubmitAndVoteProposal(ctx, c, proposer, opts, proposal)
+	if err != nil {
+		return id, err
+	}
+	return id, WaitForProposalPassed(ctx, c, id)
+}
+
+// SubmitAndVoteProposal submits a proposal like SubmitAndPassProposalWith and
+// votes yes with every validator, but does not wait for the end of the
+// voting period. It is for a proposal whose execution stops the chain (a
+// chain halt), where the caller waits for that instead.
+func SubmitAndVoteProposal(ctx context.Context, c *cosmos.CosmosChain, proposer ibc.Wallet, opts []TxOption, proposal any) (uint64, error) {
 	switch p := proposal.(type) {
 	case Proposal:
 		proposal = withDefaultDeposit(p)
@@ -98,7 +110,7 @@ func SubmitAndPassProposalWith(ctx context.Context, c *cosmos.CosmosChain, propo
 	if err := voteYesAllValidators(ctx, c, id, opts); err != nil {
 		return id, fmt.Errorf("vote on proposal %d: %w", id, err)
 	}
-	return id, WaitForProposalPassed(ctx, c, id)
+	return id, nil
 }
 
 // validatorKey is the key interchaintest gives each validator in its node's keyring.
