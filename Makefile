@@ -314,7 +314,7 @@ proto-all:
 # implicitly: build them once with e2e-image / e2e-image-ref, then run suites.
 E2E_TIMEOUT ?= 60m
 
-.PHONY: e2e-image e2e-image-ref e2e e2e-smoke e2e-denomrewards e2e-amm e2e-tokenfactory e2e-halt e2e-update-pools e2e-ibc e2e-ratelimit e2e-guardian-ibc e2e-guardian e2e-guardian-halt e2e-guardian-pause e2e-orderbook e2e-tradingrewards e2e-burner e2e-fees e2e-transferfee e2e-cointrunk e2e-params e2e-input-rules e2e-dao e2e-dao-multisource e2e-dao-expedite e2e-guardian-council e2e-guardian-halt-chain e2e-upgrade e2e-unit e2e-lint
+.PHONY: e2e-image e2e-image-ref e2e e2e-smoke e2e-denomrewards e2e-amm e2e-tokenfactory e2e-halt e2e-update-pools e2e-ibc e2e-ratelimit e2e-guardian-ibc e2e-guardian e2e-guardian-halt e2e-guardian-pause e2e-orderbook e2e-tradingrewards e2e-burner e2e-fees e2e-transferfee e2e-cointrunk e2e-params e2e-input-rules e2e-dao e2e-dao-multisource e2e-dao-expedite e2e-guardian-council e2e-guardian-halt-chain e2e-guardian-halt-chain-restart e2e-upgrade e2e-unit e2e-lint
 
 # Builds the working tree as bze:local.
 e2e-image:
@@ -432,7 +432,12 @@ e2e-guardian-council:
 
 # Runs the guardian chain halt suite. It stops its own network for good.
 e2e-guardian-halt-chain:
-	cd interchaintest && go test -v -timeout $(E2E_TIMEOUT) -run TestGuardianHaltChain ./...
+	cd interchaintest && go test -v -timeout $(E2E_TIMEOUT) -run '^TestGuardianHaltChain$$' ./...
+
+# Runs the chain halt restart suite: three validators halted by the guardian,
+# then by governance, each time restarted skipping the halt height (~6 min).
+e2e-guardian-halt-chain-restart:
+	cd interchaintest && go test -v -timeout $(E2E_TIMEOUT) -run '^TestGuardianHaltChainRestart$$' ./...
 
 # Runs the chain upgrade suite: E2E_UPGRADE_FROM -> E2E_UPGRADE_TO through a gov
 # plan named E2E_UPGRADE_NAME (see interchaintest/README.md). Run before every tag.

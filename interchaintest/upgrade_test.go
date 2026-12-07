@@ -134,6 +134,9 @@ func TestChainUpgrade(t *testing.T) {
 	t.Run("6 the next day tick pays out", s.nextDayTick)
 	t.Run("7 one tx per module", s.smoke)
 	t.Run("8 the pending unlock is returned", s.unlockReturned)
+	if check.onUpgraded != nil {
+		t.Run("9 "+cfg.Name+" features on the upgraded chain", func(t *testing.T) { check.onUpgraded(s, t) })
+	}
 }
 
 // upgradeCheck holds the assertions of one upgrade handler. before runs on
@@ -160,6 +163,9 @@ type upgradeCheck struct {
 	addedOrderFields []string
 	// ibc links the network to simd over IBC, for a handler that touches IBC
 	ibc bool
+	// onUpgraded runs last, after every other step: features the release
+	// adds, used once on the upgraded state rather than on a fresh genesis
+	onUpgraded func(s *upgradeSuite, t *testing.T)
 }
 
 // upgradeMove is a coin the handler moves from one account to another.
@@ -183,6 +189,7 @@ var upgradeChecks = map[string]upgradeCheck{
 		},
 		setParams:        map[string]string{"priceLevelOwnersWindow": `"500"`},
 		addedOrderFields: []string{"owners"},
+		onUpgraded:       (*upgradeSuite).v830GuardianSwitches,
 	},
 }
 
