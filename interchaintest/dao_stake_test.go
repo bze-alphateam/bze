@@ -366,7 +366,7 @@ func (s *daoSuite) stakeCase(t *testing.T, src stakeSource, pinned bool) {
 	// does not move
 	require.Equal(t, "1000", s.voteWeight(t, v2, pid, "yes").String())
 	hBefore, foundBefore := s.joinRecord(t, src.key(), v2.FormattedAddress())
-	src.join(t, v2, 500)
+	topUp := src.join(t, v2, 500)
 	h, found = s.joinRecord(t, src.key(), v2.FormattedAddress())
 	require.Equal(t, foundBefore, found, "the top-up neither writes nor deletes a join record")
 	require.Equal(t, hBefore, h, "the top-up does not move the join record")
@@ -378,6 +378,19 @@ func (s *daoSuite) stakeCase(t *testing.T, src stakeSource, pinned bool) {
 	s.requireTallyOf(t, pid, 0, 1000, 0)
 	require.Equal(t, p.PinnedDenominator, s.prop(t, pid).PinnedDenominator)
 
+	// the top-up record through the CLI: the stake from before the top-up,
+	// at the top-up's height
+	records := s.topUpRecords(t, src.key(), v2.FormattedAddress())
+	require.Len(t, records, 1)
+	require.Equal(t, topUp.Height, int64(records[0].Height))
+	require.Equal(t, "1000", records[0].Amount)
+
+	// a third party's cleanup cannot delete it while pid, which reads it, is
+	// in voting
+	cleaner := s.user(t)
+	require.Equal(t, "0", s.cleanupTopUpRecords(t, cleaner, src.key(), v2.FormattedAddress()))
+	require.Len(t, s.topUpRecords(t, src.key(), v2.FormattedAddress()), 1)
+
 	s.waitVotingEnd(t, pid)
 	p = s.prop(t, pid)
 	status := "REJECTED"
@@ -387,16 +400,61 @@ func (s *daoSuite) stakeCase(t *testing.T, src stakeSource, pinned bool) {
 	s.settleFirst(t, j, pid, status)
 	t.Logf("%s: pinned denominator %s, yes %s: %s", src.key(), p.PinnedDenominator, p.Yes, status)
 
+	// pid settled, the record is unread: the same cleanup deletes it. On the
+	// fresh staking reward nothing else is in voting; dr/stk is shared with
+	// the earlier suites' DAOs, whose proposals may still read it
+	deleted := s.cleanupTopUpRecords(t, cleaner, src.key(), v2.FormattedAddress())
+	left := s.topUpRecords(t, src.key(), v2.FormattedAddress())
+	if !pinned {
+		require.Equal(t, "1", deleted)
+		require.Empty(t, left)
+	} else {
+		require.Contains(t, []string{"0", "1"}, deleted)
+		require.Len(t, left, 1-int(atoiU(t, deleted)))
+	}
+
 	// D3 on a later proposal: stake joined before it counts in full
 	pid2 := s.submit(t, whale, d, "later", nil)
 	require.Equal(t, "1000000", s.votingPower(t, d.id, whale.FormattedAddress()).eligible(t, pid2).String())
 	require.Equal(t, "1000000", s.voteWeight(t, whale, pid2, "yes").String())
 	require.Equal(t, "1000", s.voteWeight(t, j, pid2, "yes").String())
+	// the topped-up voter counts the whole stake on the later proposal
+	require.Equal(t, "1500", s.votingPower(t, d.id, v2.FormattedAddress()).eligible(t, pid2).String())
+	require.Equal(t, "1500", s.voteWeight(t, v2, pid2, "yes").String())
 	s.waitVotingEnd(t, pid2)
 	s.settleFirst(t, j, pid2, "EXECUTED")
 	for _, w := range []ibc.Wallet{v2, j, whale} {
 		src.exit(t, w)
 	}
+}
+
+// daoTopUpRecord is one record of the top-up-records query.
+type daoTopUpRecord struct {
+	Source  string        `json:"source"`
+	Address string        `json:"address"`
+	Height  helpers.Int64 `json:"height"`
+	Amount  string        `json:"amount"`
+}
+
+// topUpRecords lists addr's top-up records on source through the CLI query.
+func (s *daoSuite) topUpRecords(t *testing.T, source, addr string) []daoTopUpRecord {
+	t.Helper()
+	res, err := helpers.Query[struct {
+		Records []daoTopUpRecord `json:"records"`
+	}](s.ctx, s.bze, "dao", "top-up-records", source, "--address", addr)
+	require.NoError(t, err)
+	return res.Records
+}
+
+// cleanupTopUpRecords sends cleanup-top-up-records from sender and returns
+// the number of records it deleted, from its event.
+func (s *daoSuite) cleanupTopUpRecords(t *testing.T, sender ibc.Wallet, source, addr string) string {
+	t.Helper()
+	res := s.mustExec(t, sender, "dao", "cleanup-top-up-records", source, addr)
+	event := s.event(t, res, "EventTopUpRecordsCleaned")
+	require.Equal(t, source, event.Attributes["source"])
+	require.Equal(t, addr, event.Attributes["address"])
+	return event.Attributes["deleted"]
 }
 
 // E13. Pinned sources through x/rewards: a finished staking reward a DAO
