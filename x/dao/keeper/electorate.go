@@ -34,7 +34,7 @@ func (k Keeper) isLiveElectorate(ctx sdk.Context, dao types.Dao) bool {
 // on its proposals, so it stays out of the denominator too.
 func (k Keeper) voterStake(ctx sdk.Context, dao types.Dao, electorate *types.StakeElectorate) math.Int {
 	total := k.electorateStake(ctx, electorate)
-	// no join record reaches the highest height, so all of the DAO's stake counts
+	// no join or top-up record reaches the highest height, so all of the DAO's stake counts
 	own, _ := k.eligibleWeight(ctx, electorate, sdk.MustAccAddressFromBech32(dao.Address), stdmath.MaxInt64)
 
 	return total.Sub(own)

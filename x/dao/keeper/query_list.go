@@ -131,3 +131,43 @@ func (k Keeper) Ballots(goCtx context.Context, req *types.QueryBallotsRequest) (
 
 	return &types.QueryBallotsResponse{Ballots: ballots, Pagination: pageRes}, nil
 }
+
+func (k Keeper) TopUpRecords(goCtx context.Context, req *types.QueryTopUpRecordsRequest) (*types.QueryTopUpRecordsResponse, error) {
+	if req == nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid request")
+	}
+
+	if err := types.ValidateSource(req.Source); err != nil {
+		return nil, status.Error(codes.InvalidArgument, err.Error())
+	}
+
+	if !types.ValidSourceKeyLength(req.Source) {
+		return nil, status.Errorf(codes.InvalidArgument, "source is longer than %d bytes", types.MaxSourceKeyLength)
+	}
+
+	source := []byte(req.Source)
+	keyPrefix := append(types.KeyPrefix(types.TopUpKeyPrefix), types.SourcePrefix(source)...)
+	if req.Address != "" {
+		addr, err := sdk.AccAddressFromBech32(req.Address)
+		if err != nil {
+			return nil, status.Errorf(codes.InvalidArgument, "invalid address: %s", err)
+		}
+
+		keyPrefix = append(types.KeyPrefix(types.TopUpKeyPrefix), types.TopUpPrefix(source, addr)...)
+	}
+
+	// keys inside the prefix store lose the part the prefix holds; the record
+	// is rebuilt from the full key
+	fullPrefix := keyPrefix[len(types.TopUpKeyPrefix):]
+	var records []types.TopUpRecord
+	pageRes, err := query.Paginate(k.getPrefixedStore(goCtx, keyPrefix), req.Pagination, func(key []byte, value []byte) error {
+		records = append(records, topUpRecordFromKey(append(slices.Clone(fullPrefix), key...), value))
+
+		return nil
+	})
+	if err != nil {
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+
+	return &types.QueryTopUpRecordsResponse{Records: records, Pagination: pageRes}, nil
+}

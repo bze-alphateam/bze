@@ -33,19 +33,24 @@ func (k Keeper) HasDaoProposalIndex(ctx context.Context, daoId, proposalId uint6
 	return k.getPrefixedStore(ctx, types.KeyPrefix(types.DaoProposalKeyPrefix)).Has(types.DaoProposalKey(daoId, proposalId))
 }
 
-// setNewProposal stores a new proposal in voting with its open marker and its
-// DAO index entry.
+// setNewProposal stores a new proposal in voting with its open marker, its
+// DAO index entry and its entries in the open-proposal index of each pinned
+// source. It is the only place a proposal enters voting (submission and
+// genesis import), so the open-proposal index can never miss one.
 func (k Keeper) setNewProposal(ctx context.Context, proposal types.Proposal) {
 	key := types.DaoProposalKey(proposal.DaoId, proposal.Id)
 
 	k.setProposal(ctx, proposal)
 	k.getPrefixedStore(ctx, types.KeyPrefix(types.OpenProposalKeyPrefix)).Set(key, []byte{})
 	k.getPrefixedStore(ctx, types.KeyPrefix(types.DaoProposalKeyPrefix)).Set(key, []byte{})
+	k.setOpenSourceIndex(ctx, proposal)
 }
 
-// removeOpenMarker takes the proposal out of its DAO's proposals in voting.
+// removeOpenMarker takes the proposal out of its DAO's proposals in voting and
+// out of the open-proposal index of its sources.
 func (k Keeper) removeOpenMarker(ctx context.Context, proposal types.Proposal) {
 	k.getPrefixedStore(ctx, types.KeyPrefix(types.OpenProposalKeyPrefix)).Delete(types.DaoProposalKey(proposal.DaoId, proposal.Id))
+	k.removeOpenSourceIndex(ctx, proposal)
 }
 
 // setProposal writes a proposal record.

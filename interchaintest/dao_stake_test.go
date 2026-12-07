@@ -359,19 +359,23 @@ func (s *daoSuite) stakeCase(t *testing.T, src stakeSource, pinned bool) {
 	_, found = s.joinRecord(t, src.key(), v1.FormattedAddress())
 	require.False(t, found, "an exit forgets the join record")
 
-	// D5: a top-up mid-vote is a new join. The cast ballot keeps its weight,
-	// the topped-up stake has no weight on the open proposal, and the
-	// pinned denominator does not move
+	// D5 (BZE-301): a top-up mid-vote leaves the join record where it was and
+	// adds no weight on the open proposal, while the stake already there keeps
+	// counting: the voting power is the amount from before the top-up, a
+	// changed vote is accepted with that weight, and the pinned denominator
+	// does not move
 	require.Equal(t, "1000", s.voteWeight(t, v2, pid, "yes").String())
-	top := src.join(t, v2, 500)
+	hBefore, foundBefore := s.joinRecord(t, src.key(), v2.FormattedAddress())
+	src.join(t, v2, 500)
 	h, found = s.joinRecord(t, src.key(), v2.FormattedAddress())
-	require.True(t, found, "the top-up is recorded")
-	require.Equal(t, top.Height, h)
-	require.True(t, s.votingPower(t, d.id, v2.FormattedAddress()).eligible(t, pid).IsZero())
+	require.Equal(t, foundBefore, found, "the top-up neither writes nor deletes a join record")
+	require.Equal(t, hBefore, h, "the top-up does not move the join record")
+	require.Equal(t, "1000", s.votingPower(t, d.id, v2.FormattedAddress()).eligible(t, pid).String(), "the stake from before the top-up still votes")
+	require.Equal(t, "1500", s.votingPower(t, d.id, v2.FormattedAddress()).Current, "the whole stake counts in the dao now")
 	s.refuse(t, v2, daoCode(1125), "dao", "vote", daoU64(pid), "yes")
-	s.refuse(t, v2, daoCode(1119), "dao", "vote", daoU64(pid), "no")
+	require.Equal(t, "1000", s.voteWeight(t, v2, pid, "no").String(), "a changed vote counts the stake from before the top-up")
 	require.Equal(t, "1000", s.mustBallot(t, pid, v2.FormattedAddress()).Weight)
-	s.requireTallyOf(t, pid, 1000, 0, 0)
+	s.requireTallyOf(t, pid, 0, 1000, 0)
 	require.Equal(t, p.PinnedDenominator, s.prop(t, pid).PinnedDenominator)
 
 	s.waitVotingEnd(t, pid)

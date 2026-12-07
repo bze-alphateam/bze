@@ -87,6 +87,10 @@ func (gs GenesisState) Validate() error {
 		return err
 	}
 
+	if err := gs.validateTopUpRecords(); err != nil {
+		return err
+	}
+
 	return gs.validatePins()
 }
 
@@ -301,6 +305,55 @@ func (gs GenesisState) validateJoinRecords() error {
 	return nil
 }
 
+// validateTopUpRecords checks the top-up records: each one is on a valid
+// source, of an address in its standard form, at a non-negative height, with a
+// non-negative amount (0 is what a top-up hook records when it got no positive
+// stake before the top-up), once per (source, address, height). Like join
+// records, a record may outlive its source's pins.
+func (gs GenesisState) validateTopUpRecords() error {
+	type topUpKey struct {
+		source  string
+		address string
+		height  int64
+	}
+
+	seen := make(map[topUpKey]struct{}, len(gs.TopUpRecords))
+	for _, record := range gs.TopUpRecords {
+		key := topUpKey{source: record.Source, address: record.Address, height: record.Height}
+		if _, ok := seen[key]; ok {
+			return fmt.Errorf("duplicate top-up record of %s on %s at height %d", record.Address, record.Source, record.Height)
+		}
+		seen[key] = struct{}{}
+
+		if err := ValidateSource(record.Source); err != nil {
+			return errorsmod.Wrapf(err, "top-up record of %s", record.Address)
+		}
+
+		if !ValidSourceKeyLength(record.Source) {
+			return fmt.Errorf("top-up record of %s: source is longer than %d bytes", record.Address, MaxSourceKeyLength)
+		}
+
+		addr, err := sdk.AccAddressFromBech32(record.Address)
+		if err != nil {
+			return errorsmod.Wrapf(sdkerrors.ErrInvalidAddress, "top-up record on %s: invalid address (%s)", record.Source, err)
+		}
+
+		if addr.String() != record.Address {
+			return errorsmod.Wrapf(sdkerrors.ErrInvalidAddress, "top-up record on %s: address %s is not in its standard form", record.Source, record.Address)
+		}
+
+		if record.Height < 0 {
+			return fmt.Errorf("top-up record of %s on %s has a negative height", record.Address, record.Source)
+		}
+
+		if record.Amount.IsNil() || record.Amount.IsNegative() {
+			return fmt.Errorf("top-up record of %s on %s at height %d has a missing or negative amount", record.Address, record.Source, record.Height)
+		}
+	}
+
+	return nil
+}
+
 // validateMemberRecords checks the member records: each one names a current
 // member of a static-list DAO, once, at a non-negative height.
 func (gs GenesisState) validateMemberRecords(daos map[uint64]Dao) error {
@@ -420,6 +473,12 @@ func validateGenesisProposal(proposal Proposal) error {
 		}
 	}
 
+	// the import writes a store key for each pinned source of a proposal in
+	// voting, and the key length-prefixes the source
+	if err := validateSourceKeyLengths(proposal.PinnedElectorate); err != nil {
+		return errorsmod.Wrap(err, "pinned_electorate")
+	}
+
 	return nil
 }
 
@@ -477,6 +536,11 @@ func validateGenesisDao(dao Dao) error {
 
 		return validateStaticElectorate(dao.Members, dao.Electorate)
 	case DaoType_DAO_TYPE_STAKE:
+		// later proposals pin these sources and key them length-prefixed
+		if err := validateSourceKeyLengths(dao.Electorate); err != nil {
+			return errorsmod.Wrap(err, "electorate")
+		}
+
 		return validateStakeElectorate(dao.Members, dao.Electorate)
 	default:
 		return errorsmod.Wrapf(ErrInvalidDaoType, "unknown dao type %d", dao.Type)

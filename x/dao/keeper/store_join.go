@@ -9,7 +9,8 @@ import (
 )
 
 // GetJoinRecord returns the height the address joined the source at, if the
-// source was pinned when it joined.
+// source was pinned when it joined or the address still had top-up records on
+// it.
 func (k Keeper) GetJoinRecord(ctx context.Context, source []byte, addr sdk.AccAddress) (types.JoinRecord, bool) {
 	bz := k.getPrefixedStore(ctx, types.KeyPrefix(types.JoinKeyPrefix)).Get(types.JoinKey(source, addr))
 	if bz == nil {

@@ -72,10 +72,23 @@ func (am AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {
 					RpcMethod: "JoinRecord",
 					Use:       "join-record [source] [address]",
 					Short:     "Shows the height an address joined a pinned electorate source at",
-					Long: "source is sr/{reward_id} or dr/{staking_denom}. A join is recorded only while a DAO or a proposal in voting uses the source; " +
+					Long: "source is sr/{reward_id} or dr/{staking_denom}. A join is recorded only while a DAO or a proposal in voting uses the source, or while the address still has top-up records on it; " +
 						"stake joined at or after a proposal's submit height does not vote on it. Not found when no join is recorded.",
 					Example:        "bzed q dao join-record sr/3 bze1...",
 					PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "source"}, {ProtoField: "address"}},
+				},
+				{
+					RpcMethod: "TopUpRecords",
+					Use:       "top-up-records [source]",
+					Short:     "Lists the top-up records of an electorate source, by address and height",
+					Long: "source is sr/{reward_id} or dr/{staking_denom}. A top-up record holds the stake an address had right before a top-up made " +
+						"while a proposal on the source was in voting; that proposal counts at most this amount. Records no proposal in voting " +
+						"reads anymore can be deleted with cleanup-top-up-records.",
+					Example:        "bzed q dao top-up-records sr/3 --address bze1...",
+					PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "source"}},
+					FlagOptions: map[string]*autocliv1.FlagOptions{
+						"address": {Usage: "list only this address's records"},
+					},
 				},
 				{
 					RpcMethod: "Daos",
@@ -228,6 +241,20 @@ func (am AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {
 					PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "proposal_id"}},
 					FlagOptions: map[string]*autocliv1.FlagOptions{
 						"limit": {Usage: "ballots to delete in this call (0 = the cleanup_batch_size param)"},
+					},
+				},
+				{
+					RpcMethod: "CleanupTopUpRecords",
+					Use:       "cleanup-top-up-records [source] [address]",
+					Short:     "Delete an address's top-up records on a source that no proposal in voting reads anymore",
+					Long: "Anyone can send it. Each call reads up to --limit records of the address on the source (0 or anything above the " +
+						"cleanup_batch_size param means cleanup_batch_size), from --start-height up, and deletes those no proposal in voting " +
+						"reads. Continue with the next_start_height of the response until it is 0. --start-height only positions the scan.",
+					Example:        "bzed tx dao cleanup-top-up-records sr/3 bze1... --limit 50 --from anyone",
+					PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "source"}, {ProtoField: "address"}},
+					FlagOptions: map[string]*autocliv1.FlagOptions{
+						"start_height": {Usage: "height to start reading at (0 = the first record)"},
+						"limit":        {Usage: "records to read in this call (0 = the cleanup_batch_size param)"},
 					},
 				},
 				{

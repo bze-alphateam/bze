@@ -33,8 +33,8 @@ const (
 	// DaoProposalKeyPrefix indexes every proposal of a DAO: {dao_id}/{proposal_id}.
 	// An entry is deleted only when its proposal is cleaned up.
 	DaoProposalKeyPrefix = "prop/i/"
-	// JoinKeyPrefix holds the height an address joined a pinned source:
-	// {source}/{address} -> int64.
+	// JoinKeyPrefix holds the height an address joined a source that was
+	// pinned, or that it still had top-up records on: {source}/{address} -> int64.
 	JoinKeyPrefix = "join/"
 	// BallotKeyPrefix holds the ballots: {proposal_id}/{voter} -> Ballot.
 	BallotKeyPrefix = "ballot/"
@@ -42,6 +42,14 @@ const (
 	// {source}/{address}/{proposal_id}. The Exit hook finds an address's open
 	// ballots on a source through it.
 	VoteIndexKeyPrefix = "vidx/"
+	// OpenSourceKeyPrefix indexes the proposals in voting by the electorate
+	// sources they pin: {source}/{submit_height}/{proposal_id}. Rebuilt from
+	// the proposals on genesis import, not exported.
+	OpenSourceKeyPrefix = "osrc/"
+	// TopUpKeyPrefix holds the stake an address had in a source right before a
+	// top-up made while a proposal on the source was in voting:
+	// {source}/{address}/{height} -> math.Int.
+	TopUpKeyPrefix = "topup/"
 	// MemberKeyPrefix holds the height a member was added to a static-list
 	// DAO: {dao_id}/{address} -> int64.
 	MemberKeyPrefix = "member/"
@@ -107,6 +115,60 @@ func SplitSourceAddressKey(key []byte) (source []byte, addr sdk.AccAddress, rest
 	addrLen := int(key[0])
 
 	return source, key[1 : 1+addrLen], key[1+addrLen:]
+}
+
+// SourcePrefix is the length-prefixed source that starts every key of
+// OpenSourceKeyPrefix, and the source part of the TopUpKeyPrefix keys.
+func SourcePrefix(source []byte) []byte {
+	return address.MustLengthPrefix(source)
+}
+
+// OpenSourceKey is the key of an open-proposal index entry inside
+// OpenSourceKeyPrefix: {source}/{submit_height}/{proposal_id}. Heights are
+// never negative, so their big-endian bytes sort in height order.
+func OpenSourceKey(source []byte, submitHeight int64, proposalId uint64) []byte {
+	return append(OpenSourceHeightKey(source, submitHeight), sdk.Uint64ToBigEndian(proposalId)...)
+}
+
+// OpenSourceHeightKey is the part of an OpenSourceKey up to the submit height:
+// the first key of the entries at that height.
+func OpenSourceHeightKey(source []byte, submitHeight int64) []byte {
+	//nolint:gosec // block heights are never negative
+	return append(SourcePrefix(source), sdk.Uint64ToBigEndian(uint64(submitHeight))...)
+}
+
+// TopUpPrefix is the part of TopUpKeyPrefix keys that holds one address's
+// records on a source: {source}/{address}/.
+func TopUpPrefix(source []byte, addr sdk.AccAddress) []byte {
+	return JoinKey(source, addr)
+}
+
+// TopUpKey is the key of a top-up record inside TopUpKeyPrefix:
+// {source}/{address}/{height}.
+func TopUpKey(source []byte, addr sdk.AccAddress, height int64) []byte {
+	//nolint:gosec // block heights are never negative
+	return append(TopUpPrefix(source, addr), sdk.Uint64ToBigEndian(uint64(height))...)
+}
+
+// MaxSourceKeyLength is the longest source a length-prefixed key part holds.
+const MaxSourceKeyLength = address.MaxAddrLen
+
+// ValidSourceKeyLength reports whether the source fits a length-prefixed key
+// part (at most MaxSourceKeyLength bytes).
+func ValidSourceKeyLength(source string) bool {
+	return len(source) <= MaxSourceKeyLength
+}
+
+// validateSourceKeyLengths checks that every source of the electorate fits a
+// length-prefixed key part.
+func validateSourceKeyLengths(electorate *StakeElectorate) error {
+	for _, source := range electorate.Sources() {
+		if !ValidSourceKeyLength(string(source)) {
+			return fmt.Errorf("source %.20s... is longer than %d bytes", source, MaxSourceKeyLength)
+		}
+	}
+
+	return nil
 }
 
 // ProposalBallotsPrefix is the part of BallotKeyPrefix keys that holds one
@@ -192,6 +254,21 @@ func ValidateSource(source string) error {
 	}
 
 	return fmt.Errorf("invalid source %q: want %s{reward_id} or %s{staking_denom}", source, sourceStakingReward, sourceDenomReward)
+}
+
+// ParseSource splits a source key into its kind and id: the staking reward id
+// of sr/{reward_id} (isStakingReward true) or the staking denom of
+// dr/{staking_denom}.
+func ParseSource(source string) (isStakingReward bool, id string, err error) {
+	if err := ValidateSource(source); err != nil {
+		return false, "", err
+	}
+
+	if id, ok := strings.CutPrefix(source, sourceStakingReward); ok {
+		return true, id, nil
+	}
+
+	return false, strings.TrimPrefix(source, sourceDenomReward), nil
 }
 
 // sourceKey builds every electorate source key, so all stores that refer to a

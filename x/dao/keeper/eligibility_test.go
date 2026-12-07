@@ -353,9 +353,10 @@ func (suite *IntegrationTestSuite) TestVote_D4_JoinAfterSubmit() {
 	}
 }
 
-// D5: a top-up during the vote is a new join for the topped-up source. The
-// cast ballot keeps its weight, a revote finds no eligible stake, an exit
-// still zeroes the ballot, and later proposals count the whole stake.
+// D5: a top-up during the vote never adds weight to the open proposals, and
+// the stake already there keeps its weight. The cast ballot keeps its weight,
+// a revote counts the stake from before the top-up, an exit still zeroes the
+// ballots, and a proposal submitted after the top-up counts the whole stake.
 func (suite *IntegrationTestSuite) TestVote_D5_TopUpCannotWeighOnOpenProposals() {
 	for _, src := range stakeSources {
 		suite.Run(src.name, func() {
@@ -373,11 +374,11 @@ func (suite *IntegrationTestSuite) TestVote_D5_TopUpCannotWeighOnOpenProposals()
 			src.increase(suite, s, memberA, 970)
 			record, found := suite.k.GetJoinRecord(suite.ctx, src.source, memberA)
 			suite.Require().True(found)
-			suite.Require().Equal(int64(11), record.Height)
+			suite.Require().Equal(int64(5), record.Height)
 			suite.requireTally(id, 30, 0, 0)
 
-			suite.Require().ErrorIs(suite.vote(memberA, id, types.VoteOption_NO), types.ErrNoVotingPower)
-			suite.requireTally(id, 30, 0, 0)
+			suite.Require().NoError(suite.vote(memberA, id, types.VoteOption_NO))
+			suite.requireTally(id, 0, 30, 0)
 			suite.requireInvariants(id, memberA)
 
 			suite.atBlock(12)
@@ -413,11 +414,14 @@ func (suite *IntegrationTestSuite) TestVote_D5_DustThenTopUpHasNoVote() {
 
 			suite.atBlock(11)
 			src.increase(suite, s, attackerAddr, 1_000_000)
-			suite.Require().ErrorIs(suite.vote(attackerAddr, id, types.VoteOption_YES), types.ErrNoVotingPower)
-			suite.requireTally(id, 0, 0, 0)
+			suite.requirePower(attackerAddr, id, 1)
+			suite.Require().NoError(suite.vote(attackerAddr, id, types.VoteOption_YES))
+			suite.requireTally(id, 1, 0, 0)
 
 			after, _ := suite.k.GetProposal(suite.ctx, id)
 			suite.Require().Equal(proposal.PinnedDenominator, after.PinnedDenominator)
+			suite.Require().True(after.Yes.LTE(after.PinnedDenominator))
+			suite.requireInvariants(id, attackerAddr)
 		})
 	}
 }

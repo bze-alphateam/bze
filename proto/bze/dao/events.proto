@@ -125,6 +125,15 @@ message EventProposalCleaned {
   bool completed = 3;
 }
 
+// EventTopUpRecordsCleaned is emitted by every MsgCleanupTopUpRecords.
+message EventTopUpRecordsCleaned {
+  // source is sr/{reward_id} or dr/{staking_denom}.
+  string source = 1;
+  string address = 2;
+  // deleted is the number of records deleted.
+  uint64 deleted = 3;
+}
+
 // EventDaoConfigUpdated is emitted when a DAO's config is replaced.
 message EventDaoConfigUpdated {
   uint64 id = 1;

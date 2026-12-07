@@ -27,6 +27,7 @@ const (
 	Query_Ballot_FullMethodName        = "/bze.dao.Query/Ballot"
 	Query_VotingPower_FullMethodName   = "/bze.dao.Query/VotingPower"
 	Query_JoinRecord_FullMethodName    = "/bze.dao.Query/JoinRecord"
+	Query_TopUpRecords_FullMethodName  = "/bze.dao.Query/TopUpRecords"
 	Query_Daos_FullMethodName          = "/bze.dao.Query/Daos"
 	Query_DaosByAdmin_FullMethodName   = "/bze.dao.Query/DaosByAdmin"
 	Query_Proposals_FullMethodName     = "/bze.dao.Query/Proposals"
@@ -52,9 +53,14 @@ type QueryClient interface {
 	// VotingPower returns an address's weight in a DAO now and on each of the
 	// DAO's proposals in voting.
 	VotingPower(ctx context.Context, in *QueryVotingPowerRequest, opts ...grpc.CallOption) (*QueryVotingPowerResponse, error)
-	// JoinRecord returns the height an address joined a pinned source at. The
+	// JoinRecord returns the height an address joined a source at, recorded
+	// while the source was pinned or the address had top-up records on it. The
 	// source is in the query string: it contains a slash.
 	JoinRecord(ctx context.Context, in *QueryJoinRecordRequest, opts ...grpc.CallOption) (*QueryJoinRecordResponse, error)
+	// TopUpRecords lists the top-up records of a source, by address and height,
+	// optionally of one address only. The source is in the query string: it
+	// contains a slash.
+	TopUpRecords(ctx context.Context, in *QueryTopUpRecordsRequest, opts ...grpc.CallOption) (*QueryTopUpRecordsResponse, error)
 	// Daos lists every DAO, by id.
 	Daos(ctx context.Context, in *QueryDaosRequest, opts ...grpc.CallOption) (*QueryDaosResponse, error)
 	// DaosByAdmin lists the DAOs an address is the admin of, by id.
@@ -146,6 +152,15 @@ func (c *queryClient) JoinRecord(ctx context.Context, in *QueryJoinRecordRequest
 	return out, nil
 }
 
+func (c *queryClient) TopUpRecords(ctx context.Context, in *QueryTopUpRecordsRequest, opts ...grpc.CallOption) (*QueryTopUpRecordsResponse, error) {
+	out := new(QueryTopUpRecordsResponse)
+	err := c.cc.Invoke(ctx, Query_TopUpRecords_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *queryClient) Daos(ctx context.Context, in *QueryDaosRequest, opts ...grpc.CallOption) (*QueryDaosResponse, error) {
 	out := new(QueryDaosResponse)
 	err := c.cc.Invoke(ctx, Query_Daos_FullMethodName, in, out, opts...)
@@ -201,9 +216,14 @@ type QueryServer interface {
 	// VotingPower returns an address's weight in a DAO now and on each of the
 	// DAO's proposals in voting.
 	VotingPower(context.Context, *QueryVotingPowerRequest) (*QueryVotingPowerResponse, error)
-	// JoinRecord returns the height an address joined a pinned source at. The
+	// JoinRecord returns the height an address joined a source at, recorded
+	// while the source was pinned or the address had top-up records on it. The
 	// source is in the query string: it contains a slash.
 	JoinRecord(context.Context, *QueryJoinRecordRequest) (*QueryJoinRecordResponse, error)
+	// TopUpRecords lists the top-up records of a source, by address and height,
+	// optionally of one address only. The source is in the query string: it
+	// contains a slash.
+	TopUpRecords(context.Context, *QueryTopUpRecordsRequest) (*QueryTopUpRecordsResponse, error)
 	// Daos lists every DAO, by id.
 	Daos(context.Context, *QueryDaosRequest) (*QueryDaosResponse, error)
 	// DaosByAdmin lists the DAOs an address is the admin of, by id.
@@ -243,6 +263,9 @@ func (UnimplementedQueryServer) VotingPower(context.Context, *QueryVotingPowerRe
 }
 func (UnimplementedQueryServer) JoinRecord(context.Context, *QueryJoinRecordRequest) (*QueryJoinRecordResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method JoinRecord not implemented")
+}
+func (UnimplementedQueryServer) TopUpRecords(context.Context, *QueryTopUpRecordsRequest) (*QueryTopUpRecordsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method TopUpRecords not implemented")
 }
 func (UnimplementedQueryServer) Daos(context.Context, *QueryDaosRequest) (*QueryDaosResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Daos not implemented")
@@ -413,6 +436,24 @@ func _Query_JoinRecord_Handler(srv interface{}, ctx context.Context, dec func(in
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Query_TopUpRecords_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(QueryTopUpRecordsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(QueryServer).TopUpRecords(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Query_TopUpRecords_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(QueryServer).TopUpRecords(ctx, req.(*QueryTopUpRecordsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _Query_Daos_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(QueryDaosRequest)
 	if err := dec(in); err != nil {
@@ -523,6 +564,10 @@ var Query_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "JoinRecord",
 			Handler:    _Query_JoinRecord_Handler,
+		},
+		{
+			MethodName: "TopUpRecords",
+			Handler:    _Query_TopUpRecords_Handler,
 		},
 		{
 			MethodName: "Daos",

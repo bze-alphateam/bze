@@ -10515,6 +10515,1150 @@ func (x *fastReflection_MsgCleanupProposalResponse) ProtoMethods() *protoiface.M
 }
 
 var (
+	md_MsgCleanupTopUpRecords              protoreflect.MessageDescriptor
+	fd_MsgCleanupTopUpRecords_sender       protoreflect.FieldDescriptor
+	fd_MsgCleanupTopUpRecords_source       protoreflect.FieldDescriptor
+	fd_MsgCleanupTopUpRecords_address      protoreflect.FieldDescriptor
+	fd_MsgCleanupTopUpRecords_start_height protoreflect.FieldDescriptor
+	fd_MsgCleanupTopUpRecords_limit        protoreflect.FieldDescriptor
+)
+
+func init() {
+	file_bze_dao_tx_proto_init()
+	md_MsgCleanupTopUpRecords = File_bze_dao_tx_proto.Messages().ByName("MsgCleanupTopUpRecords")
+	fd_MsgCleanupTopUpRecords_sender = md_MsgCleanupTopUpRecords.Fields().ByName("sender")
+	fd_MsgCleanupTopUpRecords_source = md_MsgCleanupTopUpRecords.Fields().ByName("source")
+	fd_MsgCleanupTopUpRecords_address = md_MsgCleanupTopUpRecords.Fields().ByName("address")
+	fd_MsgCleanupTopUpRecords_start_height = md_MsgCleanupTopUpRecords.Fields().ByName("start_height")
+	fd_MsgCleanupTopUpRecords_limit = md_MsgCleanupTopUpRecords.Fields().ByName("limit")
+}
+
+var _ protoreflect.Message = (*fastReflection_MsgCleanupTopUpRecords)(nil)
+
+type fastReflection_MsgCleanupTopUpRecords MsgCleanupTopUpRecords
+
+func (x *MsgCleanupTopUpRecords) ProtoReflect() protoreflect.Message {
+	return (*fastReflection_MsgCleanupTopUpRecords)(x)
+}
+
+func (x *MsgCleanupTopUpRecords) slowProtoReflect() protoreflect.Message {
+	mi := &file_bze_dao_tx_proto_msgTypes[22]
+	if protoimpl.UnsafeEnabled && x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+var _fastReflection_MsgCleanupTopUpRecords_messageType fastReflection_MsgCleanupTopUpRecords_messageType
+var _ protoreflect.MessageType = fastReflection_MsgCleanupTopUpRecords_messageType{}
+
+type fastReflection_MsgCleanupTopUpRecords_messageType struct{}
+
+func (x fastReflection_MsgCleanupTopUpRecords_messageType) Zero() protoreflect.Message {
+	return (*fastReflection_MsgCleanupTopUpRecords)(nil)
+}
+func (x fastReflection_MsgCleanupTopUpRecords_messageType) New() protoreflect.Message {
+	return new(fastReflection_MsgCleanupTopUpRecords)
+}
+func (x fastReflection_MsgCleanupTopUpRecords_messageType) Descriptor() protoreflect.MessageDescriptor {
+	return md_MsgCleanupTopUpRecords
+}
+
+// Descriptor returns message descriptor, which contains only the protobuf
+// type information for the message.
+func (x *fastReflection_MsgCleanupTopUpRecords) Descriptor() protoreflect.MessageDescriptor {
+	return md_MsgCleanupTopUpRecords
+}
+
+// Type returns the message type, which encapsulates both Go and protobuf
+// type information. If the Go type information is not needed,
+// it is recommended that the message descriptor be used instead.
+func (x *fastReflection_MsgCleanupTopUpRecords) Type() protoreflect.MessageType {
+	return _fastReflection_MsgCleanupTopUpRecords_messageType
+}
+
+// New returns a newly allocated and mutable empty message.
+func (x *fastReflection_MsgCleanupTopUpRecords) New() protoreflect.Message {
+	return new(fastReflection_MsgCleanupTopUpRecords)
+}
+
+// Interface unwraps the message reflection interface and
+// returns the underlying ProtoMessage interface.
+func (x *fastReflection_MsgCleanupTopUpRecords) Interface() protoreflect.ProtoMessage {
+	return (*MsgCleanupTopUpRecords)(x)
+}
+
+// Range iterates over every populated field in an undefined order,
+// calling f for each field descriptor and value encountered.
+// Range returns immediately if f returns false.
+// While iterating, mutating operations may only be performed
+// on the current field descriptor.
+func (x *fastReflection_MsgCleanupTopUpRecords) Range(f func(protoreflect.FieldDescriptor, protoreflect.Value) bool) {
+	if x.Sender != "" {
+		value := protoreflect.ValueOfString(x.Sender)
+		if !f(fd_MsgCleanupTopUpRecords_sender, value) {
+			return
+		}
+	}
+	if x.Source != "" {
+		value := protoreflect.ValueOfString(x.Source)
+		if !f(fd_MsgCleanupTopUpRecords_source, value) {
+			return
+		}
+	}
+	if x.Address != "" {
+		value := protoreflect.ValueOfString(x.Address)
+		if !f(fd_MsgCleanupTopUpRecords_address, value) {
+			return
+		}
+	}
+	if x.StartHeight != int64(0) {
+		value := protoreflect.ValueOfInt64(x.StartHeight)
+		if !f(fd_MsgCleanupTopUpRecords_start_height, value) {
+			return
+		}
+	}
+	if x.Limit != uint64(0) {
+		value := protoreflect.ValueOfUint64(x.Limit)
+		if !f(fd_MsgCleanupTopUpRecords_limit, value) {
+			return
+		}
+	}
+}
+
+// Has reports whether a field is populated.
+//
+// Some fields have the property of nullability where it is possible to
+// distinguish between the default value of a field and whether the field
+// was explicitly populated with the default value. Singular message fields,
+// member fields of a oneof, and proto2 scalar fields are nullable. Such
+// fields are populated only if explicitly set.
+//
+// In other cases (aside from the nullable cases above),
+// a proto3 scalar field is populated if it contains a non-zero value, and
+// a repeated field is populated if it is non-empty.
+func (x *fastReflection_MsgCleanupTopUpRecords) Has(fd protoreflect.FieldDescriptor) bool {
+	switch fd.FullName() {
+	case "bze.dao.MsgCleanupTopUpRecords.sender":
+		return x.Sender != ""
+	case "bze.dao.MsgCleanupTopUpRecords.source":
+		return x.Source != ""
+	case "bze.dao.MsgCleanupTopUpRecords.address":
+		return x.Address != ""
+	case "bze.dao.MsgCleanupTopUpRecords.start_height":
+		return x.StartHeight != int64(0)
+	case "bze.dao.MsgCleanupTopUpRecords.limit":
+		return x.Limit != uint64(0)
+	default:
+		if fd.IsExtension() {
+			panic(fmt.Errorf("proto3 declared messages do not support extensions: bze.dao.MsgCleanupTopUpRecords"))
+		}
+		panic(fmt.Errorf("message bze.dao.MsgCleanupTopUpRecords does not contain field %s", fd.FullName()))
+	}
+}
+
+// Clear clears the field such that a subsequent Has call reports false.
+//
+// Clearing an extension field clears both the extension type and value
+// associated with the given field number.
+//
+// Clear is a mutating operation and unsafe for concurrent use.
+func (x *fastReflection_MsgCleanupTopUpRecords) Clear(fd protoreflect.FieldDescriptor) {
+	switch fd.FullName() {
+	case "bze.dao.MsgCleanupTopUpRecords.sender":
+		x.Sender = ""
+	case "bze.dao.MsgCleanupTopUpRecords.source":
+		x.Source = ""
+	case "bze.dao.MsgCleanupTopUpRecords.address":
+		x.Address = ""
+	case "bze.dao.MsgCleanupTopUpRecords.start_height":
+		x.StartHeight = int64(0)
+	case "bze.dao.MsgCleanupTopUpRecords.limit":
+		x.Limit = uint64(0)
+	default:
+		if fd.IsExtension() {
+			panic(fmt.Errorf("proto3 declared messages do not support extensions: bze.dao.MsgCleanupTopUpRecords"))
+		}
+		panic(fmt.Errorf("message bze.dao.MsgCleanupTopUpRecords does not contain field %s", fd.FullName()))
+	}
+}
+
+// Get retrieves the value for a field.
+//
+// For unpopulated scalars, it returns the default value, where
+// the default value of a bytes scalar is guaranteed to be a copy.
+// For unpopulated composite types, it returns an empty, read-only view
+// of the value; to obtain a mutable reference, use Mutable.
+func (x *fastReflection_MsgCleanupTopUpRecords) Get(descriptor protoreflect.FieldDescriptor) protoreflect.Value {
+	switch descriptor.FullName() {
+	case "bze.dao.MsgCleanupTopUpRecords.sender":
+		value := x.Sender
+		return protoreflect.ValueOfString(value)
+	case "bze.dao.MsgCleanupTopUpRecords.source":
+		value := x.Source
+		return protoreflect.ValueOfString(value)
+	case "bze.dao.MsgCleanupTopUpRecords.address":
+		value := x.Address
+		return protoreflect.ValueOfString(value)
+	case "bze.dao.MsgCleanupTopUpRecords.start_height":
+		value := x.StartHeight
+		return protoreflect.ValueOfInt64(value)
+	case "bze.dao.MsgCleanupTopUpRecords.limit":
+		value := x.Limit
+		return protoreflect.ValueOfUint64(value)
+	default:
+		if descriptor.IsExtension() {
+			panic(fmt.Errorf("proto3 declared messages do not support extensions: bze.dao.MsgCleanupTopUpRecords"))
+		}
+		panic(fmt.Errorf("message bze.dao.MsgCleanupTopUpRecords does not contain field %s", descriptor.FullName()))
+	}
+}
+
+// Set stores the value for a field.
+//
+// For a field belonging to a oneof, it implicitly clears any other field
+// that may be currently set within the same oneof.
+// For extension fields, it implicitly stores the provided ExtensionType.
+// When setting a composite type, it is unspecified whether the stored value
+// aliases the source's memory in any way. If the composite value is an
+// empty, read-only value, then it panics.
+//
+// Set is a mutating operation and unsafe for concurrent use.
+func (x *fastReflection_MsgCleanupTopUpRecords) Set(fd protoreflect.FieldDescriptor, value protoreflect.Value) {
+	switch fd.FullName() {
+	case "bze.dao.MsgCleanupTopUpRecords.sender":
+		x.Sender = value.Interface().(string)
+	case "bze.dao.MsgCleanupTopUpRecords.source":
+		x.Source = value.Interface().(string)
+	case "bze.dao.MsgCleanupTopUpRecords.address":
+		x.Address = value.Interface().(string)
+	case "bze.dao.MsgCleanupTopUpRecords.start_height":
+		x.StartHeight = value.Int()
+	case "bze.dao.MsgCleanupTopUpRecords.limit":
+		x.Limit = value.Uint()
+	default:
+		if fd.IsExtension() {
+			panic(fmt.Errorf("proto3 declared messages do not support extensions: bze.dao.MsgCleanupTopUpRecords"))
+		}
+		panic(fmt.Errorf("message bze.dao.MsgCleanupTopUpRecords does not contain field %s", fd.FullName()))
+	}
+}
+
+// Mutable returns a mutable reference to a composite type.
+//
+// If the field is unpopulated, it may allocate a composite value.
+// For a field belonging to a oneof, it implicitly clears any other field
+// that may be currently set within the same oneof.
+// For extension fields, it implicitly stores the provided ExtensionType
+// if not already stored.
+// It panics if the field does not contain a composite type.
+//
+// Mutable is a mutating operation and unsafe for concurrent use.
+func (x *fastReflection_MsgCleanupTopUpRecords) Mutable(fd protoreflect.FieldDescriptor) protoreflect.Value {
+	switch fd.FullName() {
+	case "bze.dao.MsgCleanupTopUpRecords.sender":
+		panic(fmt.Errorf("field sender of message bze.dao.MsgCleanupTopUpRecords is not mutable"))
+	case "bze.dao.MsgCleanupTopUpRecords.source":
+		panic(fmt.Errorf("field source of message bze.dao.MsgCleanupTopUpRecords is not mutable"))
+	case "bze.dao.MsgCleanupTopUpRecords.address":
+		panic(fmt.Errorf("field address of message bze.dao.MsgCleanupTopUpRecords is not mutable"))
+	case "bze.dao.MsgCleanupTopUpRecords.start_height":
+		panic(fmt.Errorf("field start_height of message bze.dao.MsgCleanupTopUpRecords is not mutable"))
+	case "bze.dao.MsgCleanupTopUpRecords.limit":
+		panic(fmt.Errorf("field limit of message bze.dao.MsgCleanupTopUpRecords is not mutable"))
+	default:
+		if fd.IsExtension() {
+			panic(fmt.Errorf("proto3 declared messages do not support extensions: bze.dao.MsgCleanupTopUpRecords"))
+		}
+		panic(fmt.Errorf("message bze.dao.MsgCleanupTopUpRecords does not contain field %s", fd.FullName()))
+	}
+}
+
+// NewField returns a new value that is assignable to the field
+// for the given descriptor. For scalars, this returns the default value.
+// For lists, maps, and messages, this returns a new, empty, mutable value.
+func (x *fastReflection_MsgCleanupTopUpRecords) NewField(fd protoreflect.FieldDescriptor) protoreflect.Value {
+	switch fd.FullName() {
+	case "bze.dao.MsgCleanupTopUpRecords.sender":
+		return protoreflect.ValueOfString("")
+	case "bze.dao.MsgCleanupTopUpRecords.source":
+		return protoreflect.ValueOfString("")
+	case "bze.dao.MsgCleanupTopUpRecords.address":
+		return protoreflect.ValueOfString("")
+	case "bze.dao.MsgCleanupTopUpRecords.start_height":
+		return protoreflect.ValueOfInt64(int64(0))
+	case "bze.dao.MsgCleanupTopUpRecords.limit":
+		return protoreflect.ValueOfUint64(uint64(0))
+	default:
+		if fd.IsExtension() {
+			panic(fmt.Errorf("proto3 declared messages do not support extensions: bze.dao.MsgCleanupTopUpRecords"))
+		}
+		panic(fmt.Errorf("message bze.dao.MsgCleanupTopUpRecords does not contain field %s", fd.FullName()))
+	}
+}
+
+// WhichOneof reports which field within the oneof is populated,
+// returning nil if none are populated.
+// It panics if the oneof descriptor does not belong to this message.
+func (x *fastReflection_MsgCleanupTopUpRecords) WhichOneof(d protoreflect.OneofDescriptor) protoreflect.FieldDescriptor {
+	switch d.FullName() {
+	default:
+		panic(fmt.Errorf("%s is not a oneof field in bze.dao.MsgCleanupTopUpRecords", d.FullName()))
+	}
+	panic("unreachable")
+}
+
+// GetUnknown retrieves the entire list of unknown fields.
+// The caller may only mutate the contents of the RawFields
+// if the mutated bytes are stored back into the message with SetUnknown.
+func (x *fastReflection_MsgCleanupTopUpRecords) GetUnknown() protoreflect.RawFields {
+	return x.unknownFields
+}
+
+// SetUnknown stores an entire list of unknown fields.
+// The raw fields must be syntactically valid according to the wire format.
+// An implementation may panic if this is not the case.
+// Once stored, the caller must not mutate the content of the RawFields.
+// An empty RawFields may be passed to clear the fields.
+//
+// SetUnknown is a mutating operation and unsafe for concurrent use.
+func (x *fastReflection_MsgCleanupTopUpRecords) SetUnknown(fields protoreflect.RawFields) {
+	x.unknownFields = fields
+}
+
+// IsValid reports whether the message is valid.
+//
+// An invalid message is an empty, read-only value.
+//
+// An invalid message often corresponds to a nil pointer of the concrete
+// message type, but the details are implementation dependent.
+// Validity is not part of the protobuf data model, and may not
+// be preserved in marshaling or other operations.
+func (x *fastReflection_MsgCleanupTopUpRecords) IsValid() bool {
+	return x != nil
+}
+
+// ProtoMethods returns optional fastReflectionFeature-path implementations of various operations.
+// This method may return nil.
+//
+// The returned methods type is identical to
+// "google.golang.org/protobuf/runtime/protoiface".Methods.
+// Consult the protoiface package documentation for details.
+func (x *fastReflection_MsgCleanupTopUpRecords) ProtoMethods() *protoiface.Methods {
+	size := func(input protoiface.SizeInput) protoiface.SizeOutput {
+		x := input.Message.Interface().(*MsgCleanupTopUpRecords)
+		if x == nil {
+			return protoiface.SizeOutput{
+				NoUnkeyedLiterals: input.NoUnkeyedLiterals,
+				Size:              0,
+			}
+		}
+		options := runtime.SizeInputToOptions(input)
+		_ = options
+		var n int
+		var l int
+		_ = l
+		l = len(x.Sender)
+		if l > 0 {
+			n += 1 + l + runtime.Sov(uint64(l))
+		}
+		l = len(x.Source)
+		if l > 0 {
+			n += 1 + l + runtime.Sov(uint64(l))
+		}
+		l = len(x.Address)
+		if l > 0 {
+			n += 1 + l + runtime.Sov(uint64(l))
+		}
+		if x.StartHeight != 0 {
+			n += 1 + runtime.Sov(uint64(x.StartHeight))
+		}
+		if x.Limit != 0 {
+			n += 1 + runtime.Sov(uint64(x.Limit))
+		}
+		if x.unknownFields != nil {
+			n += len(x.unknownFields)
+		}
+		return protoiface.SizeOutput{
+			NoUnkeyedLiterals: input.NoUnkeyedLiterals,
+			Size:              n,
+		}
+	}
+
+	marshal := func(input protoiface.MarshalInput) (protoiface.MarshalOutput, error) {
+		x := input.Message.Interface().(*MsgCleanupTopUpRecords)
+		if x == nil {
+			return protoiface.MarshalOutput{
+				NoUnkeyedLiterals: input.NoUnkeyedLiterals,
+				Buf:               input.Buf,
+			}, nil
+		}
+		options := runtime.MarshalInputToOptions(input)
+		_ = options
+		size := options.Size(x)
+		dAtA := make([]byte, size)
+		i := len(dAtA)
+		_ = i
+		var l int
+		_ = l
+		if x.unknownFields != nil {
+			i -= len(x.unknownFields)
+			copy(dAtA[i:], x.unknownFields)
+		}
+		if x.Limit != 0 {
+			i = runtime.EncodeVarint(dAtA, i, uint64(x.Limit))
+			i--
+			dAtA[i] = 0x28
+		}
+		if x.StartHeight != 0 {
+			i = runtime.EncodeVarint(dAtA, i, uint64(x.StartHeight))
+			i--
+			dAtA[i] = 0x20
+		}
+		if len(x.Address) > 0 {
+			i -= len(x.Address)
+			copy(dAtA[i:], x.Address)
+			i = runtime.EncodeVarint(dAtA, i, uint64(len(x.Address)))
+			i--
+			dAtA[i] = 0x1a
+		}
+		if len(x.Source) > 0 {
+			i -= len(x.Source)
+			copy(dAtA[i:], x.Source)
+			i = runtime.EncodeVarint(dAtA, i, uint64(len(x.Source)))
+			i--
+			dAtA[i] = 0x12
+		}
+		if len(x.Sender) > 0 {
+			i -= len(x.Sender)
+			copy(dAtA[i:], x.Sender)
+			i = runtime.EncodeVarint(dAtA, i, uint64(len(x.Sender)))
+			i--
+			dAtA[i] = 0xa
+		}
+		if input.Buf != nil {
+			input.Buf = append(input.Buf, dAtA...)
+		} else {
+			input.Buf = dAtA
+		}
+		return protoiface.MarshalOutput{
+			NoUnkeyedLiterals: input.NoUnkeyedLiterals,
+			Buf:               input.Buf,
+		}, nil
+	}
+	unmarshal := func(input protoiface.UnmarshalInput) (protoiface.UnmarshalOutput, error) {
+		x := input.Message.Interface().(*MsgCleanupTopUpRecords)
+		if x == nil {
+			return protoiface.UnmarshalOutput{
+				NoUnkeyedLiterals: input.NoUnkeyedLiterals,
+				Flags:             input.Flags,
+			}, nil
+		}
+		options := runtime.UnmarshalInputToOptions(input)
+		_ = options
+		dAtA := input.Buf
+		l := len(dAtA)
+		iNdEx := 0
+		for iNdEx < l {
+			preIndex := iNdEx
+			var wire uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrIntOverflow
+				}
+				if iNdEx >= l {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				wire |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			fieldNum := int32(wire >> 3)
+			wireType := int(wire & 0x7)
+			if wireType == 4 {
+				return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, fmt.Errorf("proto: MsgCleanupTopUpRecords: wiretype end group for non-group")
+			}
+			if fieldNum <= 0 {
+				return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, fmt.Errorf("proto: MsgCleanupTopUpRecords: illegal tag %d (wire type %d)", fieldNum, wire)
+			}
+			switch fieldNum {
+			case 1:
+				if wireType != 2 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, fmt.Errorf("proto: wrong wireType = %d for field Sender", wireType)
+				}
+				var stringLen uint64
+				for shift := uint(0); ; shift += 7 {
+					if shift >= 64 {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrIntOverflow
+					}
+					if iNdEx >= l {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+					}
+					b := dAtA[iNdEx]
+					iNdEx++
+					stringLen |= uint64(b&0x7F) << shift
+					if b < 0x80 {
+						break
+					}
+				}
+				intStringLen := int(stringLen)
+				if intStringLen < 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrInvalidLength
+				}
+				postIndex := iNdEx + intStringLen
+				if postIndex < 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrInvalidLength
+				}
+				if postIndex > l {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+				}
+				x.Sender = string(dAtA[iNdEx:postIndex])
+				iNdEx = postIndex
+			case 2:
+				if wireType != 2 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, fmt.Errorf("proto: wrong wireType = %d for field Source", wireType)
+				}
+				var stringLen uint64
+				for shift := uint(0); ; shift += 7 {
+					if shift >= 64 {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrIntOverflow
+					}
+					if iNdEx >= l {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+					}
+					b := dAtA[iNdEx]
+					iNdEx++
+					stringLen |= uint64(b&0x7F) << shift
+					if b < 0x80 {
+						break
+					}
+				}
+				intStringLen := int(stringLen)
+				if intStringLen < 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrInvalidLength
+				}
+				postIndex := iNdEx + intStringLen
+				if postIndex < 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrInvalidLength
+				}
+				if postIndex > l {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+				}
+				x.Source = string(dAtA[iNdEx:postIndex])
+				iNdEx = postIndex
+			case 3:
+				if wireType != 2 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, fmt.Errorf("proto: wrong wireType = %d for field Address", wireType)
+				}
+				var stringLen uint64
+				for shift := uint(0); ; shift += 7 {
+					if shift >= 64 {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrIntOverflow
+					}
+					if iNdEx >= l {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+					}
+					b := dAtA[iNdEx]
+					iNdEx++
+					stringLen |= uint64(b&0x7F) << shift
+					if b < 0x80 {
+						break
+					}
+				}
+				intStringLen := int(stringLen)
+				if intStringLen < 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrInvalidLength
+				}
+				postIndex := iNdEx + intStringLen
+				if postIndex < 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrInvalidLength
+				}
+				if postIndex > l {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+				}
+				x.Address = string(dAtA[iNdEx:postIndex])
+				iNdEx = postIndex
+			case 4:
+				if wireType != 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, fmt.Errorf("proto: wrong wireType = %d for field StartHeight", wireType)
+				}
+				x.StartHeight = 0
+				for shift := uint(0); ; shift += 7 {
+					if shift >= 64 {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrIntOverflow
+					}
+					if iNdEx >= l {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+					}
+					b := dAtA[iNdEx]
+					iNdEx++
+					x.StartHeight |= int64(b&0x7F) << shift
+					if b < 0x80 {
+						break
+					}
+				}
+			case 5:
+				if wireType != 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, fmt.Errorf("proto: wrong wireType = %d for field Limit", wireType)
+				}
+				x.Limit = 0
+				for shift := uint(0); ; shift += 7 {
+					if shift >= 64 {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrIntOverflow
+					}
+					if iNdEx >= l {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+					}
+					b := dAtA[iNdEx]
+					iNdEx++
+					x.Limit |= uint64(b&0x7F) << shift
+					if b < 0x80 {
+						break
+					}
+				}
+			default:
+				iNdEx = preIndex
+				skippy, err := runtime.Skip(dAtA[iNdEx:])
+				if err != nil {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, err
+				}
+				if (skippy < 0) || (iNdEx+skippy) < 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrInvalidLength
+				}
+				if (iNdEx + skippy) > l {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+				}
+				if !options.DiscardUnknown {
+					x.unknownFields = append(x.unknownFields, dAtA[iNdEx:iNdEx+skippy]...)
+				}
+				iNdEx += skippy
+			}
+		}
+
+		if iNdEx > l {
+			return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+		}
+		return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, nil
+	}
+	return &protoiface.Methods{
+		NoUnkeyedLiterals: struct{}{},
+		Flags:             protoiface.SupportMarshalDeterministic | protoiface.SupportUnmarshalDiscardUnknown,
+		Size:              size,
+		Marshal:           marshal,
+		Unmarshal:         unmarshal,
+		Merge:             nil,
+		CheckInitialized:  nil,
+	}
+}
+
+var (
+	md_MsgCleanupTopUpRecordsResponse                   protoreflect.MessageDescriptor
+	fd_MsgCleanupTopUpRecordsResponse_read              protoreflect.FieldDescriptor
+	fd_MsgCleanupTopUpRecordsResponse_deleted           protoreflect.FieldDescriptor
+	fd_MsgCleanupTopUpRecordsResponse_next_start_height protoreflect.FieldDescriptor
+)
+
+func init() {
+	file_bze_dao_tx_proto_init()
+	md_MsgCleanupTopUpRecordsResponse = File_bze_dao_tx_proto.Messages().ByName("MsgCleanupTopUpRecordsResponse")
+	fd_MsgCleanupTopUpRecordsResponse_read = md_MsgCleanupTopUpRecordsResponse.Fields().ByName("read")
+	fd_MsgCleanupTopUpRecordsResponse_deleted = md_MsgCleanupTopUpRecordsResponse.Fields().ByName("deleted")
+	fd_MsgCleanupTopUpRecordsResponse_next_start_height = md_MsgCleanupTopUpRecordsResponse.Fields().ByName("next_start_height")
+}
+
+var _ protoreflect.Message = (*fastReflection_MsgCleanupTopUpRecordsResponse)(nil)
+
+type fastReflection_MsgCleanupTopUpRecordsResponse MsgCleanupTopUpRecordsResponse
+
+func (x *MsgCleanupTopUpRecordsResponse) ProtoReflect() protoreflect.Message {
+	return (*fastReflection_MsgCleanupTopUpRecordsResponse)(x)
+}
+
+func (x *MsgCleanupTopUpRecordsResponse) slowProtoReflect() protoreflect.Message {
+	mi := &file_bze_dao_tx_proto_msgTypes[23]
+	if protoimpl.UnsafeEnabled && x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+var _fastReflection_MsgCleanupTopUpRecordsResponse_messageType fastReflection_MsgCleanupTopUpRecordsResponse_messageType
+var _ protoreflect.MessageType = fastReflection_MsgCleanupTopUpRecordsResponse_messageType{}
+
+type fastReflection_MsgCleanupTopUpRecordsResponse_messageType struct{}
+
+func (x fastReflection_MsgCleanupTopUpRecordsResponse_messageType) Zero() protoreflect.Message {
+	return (*fastReflection_MsgCleanupTopUpRecordsResponse)(nil)
+}
+func (x fastReflection_MsgCleanupTopUpRecordsResponse_messageType) New() protoreflect.Message {
+	return new(fastReflection_MsgCleanupTopUpRecordsResponse)
+}
+func (x fastReflection_MsgCleanupTopUpRecordsResponse_messageType) Descriptor() protoreflect.MessageDescriptor {
+	return md_MsgCleanupTopUpRecordsResponse
+}
+
+// Descriptor returns message descriptor, which contains only the protobuf
+// type information for the message.
+func (x *fastReflection_MsgCleanupTopUpRecordsResponse) Descriptor() protoreflect.MessageDescriptor {
+	return md_MsgCleanupTopUpRecordsResponse
+}
+
+// Type returns the message type, which encapsulates both Go and protobuf
+// type information. If the Go type information is not needed,
+// it is recommended that the message descriptor be used instead.
+func (x *fastReflection_MsgCleanupTopUpRecordsResponse) Type() protoreflect.MessageType {
+	return _fastReflection_MsgCleanupTopUpRecordsResponse_messageType
+}
+
+// New returns a newly allocated and mutable empty message.
+func (x *fastReflection_MsgCleanupTopUpRecordsResponse) New() protoreflect.Message {
+	return new(fastReflection_MsgCleanupTopUpRecordsResponse)
+}
+
+// Interface unwraps the message reflection interface and
+// returns the underlying ProtoMessage interface.
+func (x *fastReflection_MsgCleanupTopUpRecordsResponse) Interface() protoreflect.ProtoMessage {
+	return (*MsgCleanupTopUpRecordsResponse)(x)
+}
+
+// Range iterates over every populated field in an undefined order,
+// calling f for each field descriptor and value encountered.
+// Range returns immediately if f returns false.
+// While iterating, mutating operations may only be performed
+// on the current field descriptor.
+func (x *fastReflection_MsgCleanupTopUpRecordsResponse) Range(f func(protoreflect.FieldDescriptor, protoreflect.Value) bool) {
+	if x.Read != uint64(0) {
+		value := protoreflect.ValueOfUint64(x.Read)
+		if !f(fd_MsgCleanupTopUpRecordsResponse_read, value) {
+			return
+		}
+	}
+	if x.Deleted != uint64(0) {
+		value := protoreflect.ValueOfUint64(x.Deleted)
+		if !f(fd_MsgCleanupTopUpRecordsResponse_deleted, value) {
+			return
+		}
+	}
+	if x.NextStartHeight != int64(0) {
+		value := protoreflect.ValueOfInt64(x.NextStartHeight)
+		if !f(fd_MsgCleanupTopUpRecordsResponse_next_start_height, value) {
+			return
+		}
+	}
+}
+
+// Has reports whether a field is populated.
+//
+// Some fields have the property of nullability where it is possible to
+// distinguish between the default value of a field and whether the field
+// was explicitly populated with the default value. Singular message fields,
+// member fields of a oneof, and proto2 scalar fields are nullable. Such
+// fields are populated only if explicitly set.
+//
+// In other cases (aside from the nullable cases above),
+// a proto3 scalar field is populated if it contains a non-zero value, and
+// a repeated field is populated if it is non-empty.
+func (x *fastReflection_MsgCleanupTopUpRecordsResponse) Has(fd protoreflect.FieldDescriptor) bool {
+	switch fd.FullName() {
+	case "bze.dao.MsgCleanupTopUpRecordsResponse.read":
+		return x.Read != uint64(0)
+	case "bze.dao.MsgCleanupTopUpRecordsResponse.deleted":
+		return x.Deleted != uint64(0)
+	case "bze.dao.MsgCleanupTopUpRecordsResponse.next_start_height":
+		return x.NextStartHeight != int64(0)
+	default:
+		if fd.IsExtension() {
+			panic(fmt.Errorf("proto3 declared messages do not support extensions: bze.dao.MsgCleanupTopUpRecordsResponse"))
+		}
+		panic(fmt.Errorf("message bze.dao.MsgCleanupTopUpRecordsResponse does not contain field %s", fd.FullName()))
+	}
+}
+
+// Clear clears the field such that a subsequent Has call reports false.
+//
+// Clearing an extension field clears both the extension type and value
+// associated with the given field number.
+//
+// Clear is a mutating operation and unsafe for concurrent use.
+func (x *fastReflection_MsgCleanupTopUpRecordsResponse) Clear(fd protoreflect.FieldDescriptor) {
+	switch fd.FullName() {
+	case "bze.dao.MsgCleanupTopUpRecordsResponse.read":
+		x.Read = uint64(0)
+	case "bze.dao.MsgCleanupTopUpRecordsResponse.deleted":
+		x.Deleted = uint64(0)
+	case "bze.dao.MsgCleanupTopUpRecordsResponse.next_start_height":
+		x.NextStartHeight = int64(0)
+	default:
+		if fd.IsExtension() {
+			panic(fmt.Errorf("proto3 declared messages do not support extensions: bze.dao.MsgCleanupTopUpRecordsResponse"))
+		}
+		panic(fmt.Errorf("message bze.dao.MsgCleanupTopUpRecordsResponse does not contain field %s", fd.FullName()))
+	}
+}
+
+// Get retrieves the value for a field.
+//
+// For unpopulated scalars, it returns the default value, where
+// the default value of a bytes scalar is guaranteed to be a copy.
+// For unpopulated composite types, it returns an empty, read-only view
+// of the value; to obtain a mutable reference, use Mutable.
+func (x *fastReflection_MsgCleanupTopUpRecordsResponse) Get(descriptor protoreflect.FieldDescriptor) protoreflect.Value {
+	switch descriptor.FullName() {
+	case "bze.dao.MsgCleanupTopUpRecordsResponse.read":
+		value := x.Read
+		return protoreflect.ValueOfUint64(value)
+	case "bze.dao.MsgCleanupTopUpRecordsResponse.deleted":
+		value := x.Deleted
+		return protoreflect.ValueOfUint64(value)
+	case "bze.dao.MsgCleanupTopUpRecordsResponse.next_start_height":
+		value := x.NextStartHeight
+		return protoreflect.ValueOfInt64(value)
+	default:
+		if descriptor.IsExtension() {
+			panic(fmt.Errorf("proto3 declared messages do not support extensions: bze.dao.MsgCleanupTopUpRecordsResponse"))
+		}
+		panic(fmt.Errorf("message bze.dao.MsgCleanupTopUpRecordsResponse does not contain field %s", descriptor.FullName()))
+	}
+}
+
+// Set stores the value for a field.
+//
+// For a field belonging to a oneof, it implicitly clears any other field
+// that may be currently set within the same oneof.
+// For extension fields, it implicitly stores the provided ExtensionType.
+// When setting a composite type, it is unspecified whether the stored value
+// aliases the source's memory in any way. If the composite value is an
+// empty, read-only value, then it panics.
+//
+// Set is a mutating operation and unsafe for concurrent use.
+func (x *fastReflection_MsgCleanupTopUpRecordsResponse) Set(fd protoreflect.FieldDescriptor, value protoreflect.Value) {
+	switch fd.FullName() {
+	case "bze.dao.MsgCleanupTopUpRecordsResponse.read":
+		x.Read = value.Uint()
+	case "bze.dao.MsgCleanupTopUpRecordsResponse.deleted":
+		x.Deleted = value.Uint()
+	case "bze.dao.MsgCleanupTopUpRecordsResponse.next_start_height":
+		x.NextStartHeight = value.Int()
+	default:
+		if fd.IsExtension() {
+			panic(fmt.Errorf("proto3 declared messages do not support extensions: bze.dao.MsgCleanupTopUpRecordsResponse"))
+		}
+		panic(fmt.Errorf("message bze.dao.MsgCleanupTopUpRecordsResponse does not contain field %s", fd.FullName()))
+	}
+}
+
+// Mutable returns a mutable reference to a composite type.
+//
+// If the field is unpopulated, it may allocate a composite value.
+// For a field belonging to a oneof, it implicitly clears any other field
+// that may be currently set within the same oneof.
+// For extension fields, it implicitly stores the provided ExtensionType
+// if not already stored.
+// It panics if the field does not contain a composite type.
+//
+// Mutable is a mutating operation and unsafe for concurrent use.
+func (x *fastReflection_MsgCleanupTopUpRecordsResponse) Mutable(fd protoreflect.FieldDescriptor) protoreflect.Value {
+	switch fd.FullName() {
+	case "bze.dao.MsgCleanupTopUpRecordsResponse.read":
+		panic(fmt.Errorf("field read of message bze.dao.MsgCleanupTopUpRecordsResponse is not mutable"))
+	case "bze.dao.MsgCleanupTopUpRecordsResponse.deleted":
+		panic(fmt.Errorf("field deleted of message bze.dao.MsgCleanupTopUpRecordsResponse is not mutable"))
+	case "bze.dao.MsgCleanupTopUpRecordsResponse.next_start_height":
+		panic(fmt.Errorf("field next_start_height of message bze.dao.MsgCleanupTopUpRecordsResponse is not mutable"))
+	default:
+		if fd.IsExtension() {
+			panic(fmt.Errorf("proto3 declared messages do not support extensions: bze.dao.MsgCleanupTopUpRecordsResponse"))
+		}
+		panic(fmt.Errorf("message bze.dao.MsgCleanupTopUpRecordsResponse does not contain field %s", fd.FullName()))
+	}
+}
+
+// NewField returns a new value that is assignable to the field
+// for the given descriptor. For scalars, this returns the default value.
+// For lists, maps, and messages, this returns a new, empty, mutable value.
+func (x *fastReflection_MsgCleanupTopUpRecordsResponse) NewField(fd protoreflect.FieldDescriptor) protoreflect.Value {
+	switch fd.FullName() {
+	case "bze.dao.MsgCleanupTopUpRecordsResponse.read":
+		return protoreflect.ValueOfUint64(uint64(0))
+	case "bze.dao.MsgCleanupTopUpRecordsResponse.deleted":
+		return protoreflect.ValueOfUint64(uint64(0))
+	case "bze.dao.MsgCleanupTopUpRecordsResponse.next_start_height":
+		return protoreflect.ValueOfInt64(int64(0))
+	default:
+		if fd.IsExtension() {
+			panic(fmt.Errorf("proto3 declared messages do not support extensions: bze.dao.MsgCleanupTopUpRecordsResponse"))
+		}
+		panic(fmt.Errorf("message bze.dao.MsgCleanupTopUpRecordsResponse does not contain field %s", fd.FullName()))
+	}
+}
+
+// WhichOneof reports which field within the oneof is populated,
+// returning nil if none are populated.
+// It panics if the oneof descriptor does not belong to this message.
+func (x *fastReflection_MsgCleanupTopUpRecordsResponse) WhichOneof(d protoreflect.OneofDescriptor) protoreflect.FieldDescriptor {
+	switch d.FullName() {
+	default:
+		panic(fmt.Errorf("%s is not a oneof field in bze.dao.MsgCleanupTopUpRecordsResponse", d.FullName()))
+	}
+	panic("unreachable")
+}
+
+// GetUnknown retrieves the entire list of unknown fields.
+// The caller may only mutate the contents of the RawFields
+// if the mutated bytes are stored back into the message with SetUnknown.
+func (x *fastReflection_MsgCleanupTopUpRecordsResponse) GetUnknown() protoreflect.RawFields {
+	return x.unknownFields
+}
+
+// SetUnknown stores an entire list of unknown fields.
+// The raw fields must be syntactically valid according to the wire format.
+// An implementation may panic if this is not the case.
+// Once stored, the caller must not mutate the content of the RawFields.
+// An empty RawFields may be passed to clear the fields.
+//
+// SetUnknown is a mutating operation and unsafe for concurrent use.
+func (x *fastReflection_MsgCleanupTopUpRecordsResponse) SetUnknown(fields protoreflect.RawFields) {
+	x.unknownFields = fields
+}
+
+// IsValid reports whether the message is valid.
+//
+// An invalid message is an empty, read-only value.
+//
+// An invalid message often corresponds to a nil pointer of the concrete
+// message type, but the details are implementation dependent.
+// Validity is not part of the protobuf data model, and may not
+// be preserved in marshaling or other operations.
+func (x *fastReflection_MsgCleanupTopUpRecordsResponse) IsValid() bool {
+	return x != nil
+}
+
+// ProtoMethods returns optional fastReflectionFeature-path implementations of various operations.
+// This method may return nil.
+//
+// The returned methods type is identical to
+// "google.golang.org/protobuf/runtime/protoiface".Methods.
+// Consult the protoiface package documentation for details.
+func (x *fastReflection_MsgCleanupTopUpRecordsResponse) ProtoMethods() *protoiface.Methods {
+	size := func(input protoiface.SizeInput) protoiface.SizeOutput {
+		x := input.Message.Interface().(*MsgCleanupTopUpRecordsResponse)
+		if x == nil {
+			return protoiface.SizeOutput{
+				NoUnkeyedLiterals: input.NoUnkeyedLiterals,
+				Size:              0,
+			}
+		}
+		options := runtime.SizeInputToOptions(input)
+		_ = options
+		var n int
+		var l int
+		_ = l
+		if x.Read != 0 {
+			n += 1 + runtime.Sov(uint64(x.Read))
+		}
+		if x.Deleted != 0 {
+			n += 1 + runtime.Sov(uint64(x.Deleted))
+		}
+		if x.NextStartHeight != 0 {
+			n += 1 + runtime.Sov(uint64(x.NextStartHeight))
+		}
+		if x.unknownFields != nil {
+			n += len(x.unknownFields)
+		}
+		return protoiface.SizeOutput{
+			NoUnkeyedLiterals: input.NoUnkeyedLiterals,
+			Size:              n,
+		}
+	}
+
+	marshal := func(input protoiface.MarshalInput) (protoiface.MarshalOutput, error) {
+		x := input.Message.Interface().(*MsgCleanupTopUpRecordsResponse)
+		if x == nil {
+			return protoiface.MarshalOutput{
+				NoUnkeyedLiterals: input.NoUnkeyedLiterals,
+				Buf:               input.Buf,
+			}, nil
+		}
+		options := runtime.MarshalInputToOptions(input)
+		_ = options
+		size := options.Size(x)
+		dAtA := make([]byte, size)
+		i := len(dAtA)
+		_ = i
+		var l int
+		_ = l
+		if x.unknownFields != nil {
+			i -= len(x.unknownFields)
+			copy(dAtA[i:], x.unknownFields)
+		}
+		if x.NextStartHeight != 0 {
+			i = runtime.EncodeVarint(dAtA, i, uint64(x.NextStartHeight))
+			i--
+			dAtA[i] = 0x18
+		}
+		if x.Deleted != 0 {
+			i = runtime.EncodeVarint(dAtA, i, uint64(x.Deleted))
+			i--
+			dAtA[i] = 0x10
+		}
+		if x.Read != 0 {
+			i = runtime.EncodeVarint(dAtA, i, uint64(x.Read))
+			i--
+			dAtA[i] = 0x8
+		}
+		if input.Buf != nil {
+			input.Buf = append(input.Buf, dAtA...)
+		} else {
+			input.Buf = dAtA
+		}
+		return protoiface.MarshalOutput{
+			NoUnkeyedLiterals: input.NoUnkeyedLiterals,
+			Buf:               input.Buf,
+		}, nil
+	}
+	unmarshal := func(input protoiface.UnmarshalInput) (protoiface.UnmarshalOutput, error) {
+		x := input.Message.Interface().(*MsgCleanupTopUpRecordsResponse)
+		if x == nil {
+			return protoiface.UnmarshalOutput{
+				NoUnkeyedLiterals: input.NoUnkeyedLiterals,
+				Flags:             input.Flags,
+			}, nil
+		}
+		options := runtime.UnmarshalInputToOptions(input)
+		_ = options
+		dAtA := input.Buf
+		l := len(dAtA)
+		iNdEx := 0
+		for iNdEx < l {
+			preIndex := iNdEx
+			var wire uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrIntOverflow
+				}
+				if iNdEx >= l {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				wire |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			fieldNum := int32(wire >> 3)
+			wireType := int(wire & 0x7)
+			if wireType == 4 {
+				return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, fmt.Errorf("proto: MsgCleanupTopUpRecordsResponse: wiretype end group for non-group")
+			}
+			if fieldNum <= 0 {
+				return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, fmt.Errorf("proto: MsgCleanupTopUpRecordsResponse: illegal tag %d (wire type %d)", fieldNum, wire)
+			}
+			switch fieldNum {
+			case 1:
+				if wireType != 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, fmt.Errorf("proto: wrong wireType = %d for field Read", wireType)
+				}
+				x.Read = 0
+				for shift := uint(0); ; shift += 7 {
+					if shift >= 64 {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrIntOverflow
+					}
+					if iNdEx >= l {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+					}
+					b := dAtA[iNdEx]
+					iNdEx++
+					x.Read |= uint64(b&0x7F) << shift
+					if b < 0x80 {
+						break
+					}
+				}
+			case 2:
+				if wireType != 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, fmt.Errorf("proto: wrong wireType = %d for field Deleted", wireType)
+				}
+				x.Deleted = 0
+				for shift := uint(0); ; shift += 7 {
+					if shift >= 64 {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrIntOverflow
+					}
+					if iNdEx >= l {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+					}
+					b := dAtA[iNdEx]
+					iNdEx++
+					x.Deleted |= uint64(b&0x7F) << shift
+					if b < 0x80 {
+						break
+					}
+				}
+			case 3:
+				if wireType != 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, fmt.Errorf("proto: wrong wireType = %d for field NextStartHeight", wireType)
+				}
+				x.NextStartHeight = 0
+				for shift := uint(0); ; shift += 7 {
+					if shift >= 64 {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrIntOverflow
+					}
+					if iNdEx >= l {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+					}
+					b := dAtA[iNdEx]
+					iNdEx++
+					x.NextStartHeight |= int64(b&0x7F) << shift
+					if b < 0x80 {
+						break
+					}
+				}
+			default:
+				iNdEx = preIndex
+				skippy, err := runtime.Skip(dAtA[iNdEx:])
+				if err != nil {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, err
+				}
+				if (skippy < 0) || (iNdEx+skippy) < 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrInvalidLength
+				}
+				if (iNdEx + skippy) > l {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+				}
+				if !options.DiscardUnknown {
+					x.unknownFields = append(x.unknownFields, dAtA[iNdEx:iNdEx+skippy]...)
+				}
+				iNdEx += skippy
+			}
+		}
+
+		if iNdEx > l {
+			return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+		}
+		return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, nil
+	}
+	return &protoiface.Methods{
+		NoUnkeyedLiterals: struct{}{},
+		Flags:             protoiface.SupportMarshalDeterministic | protoiface.SupportUnmarshalDiscardUnknown,
+		Size:              size,
+		Marshal:           marshal,
+		Unmarshal:         unmarshal,
+		Merge:             nil,
+		CheckInitialized:  nil,
+	}
+}
+
+var (
 	md_MsgUpdateDaoConfig           protoreflect.MessageDescriptor
 	fd_MsgUpdateDaoConfig_authority protoreflect.FieldDescriptor
 	fd_MsgUpdateDaoConfig_dao_id    protoreflect.FieldDescriptor
@@ -10538,7 +11682,7 @@ func (x *MsgUpdateDaoConfig) ProtoReflect() protoreflect.Message {
 }
 
 func (x *MsgUpdateDaoConfig) slowProtoReflect() protoreflect.Message {
-	mi := &file_bze_dao_tx_proto_msgTypes[22]
+	mi := &file_bze_dao_tx_proto_msgTypes[24]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11079,7 +12223,7 @@ func (x *MsgUpdateDaoConfigResponse) ProtoReflect() protoreflect.Message {
 }
 
 func (x *MsgUpdateDaoConfigResponse) slowProtoReflect() protoreflect.Message {
-	mi := &file_bze_dao_tx_proto_msgTypes[23]
+	mi := &file_bze_dao_tx_proto_msgTypes[25]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11443,7 +12587,7 @@ func (x *MsgUpdateMetadata) ProtoReflect() protoreflect.Message {
 }
 
 func (x *MsgUpdateMetadata) slowProtoReflect() protoreflect.Message {
-	mi := &file_bze_dao_tx_proto_msgTypes[24]
+	mi := &file_bze_dao_tx_proto_msgTypes[26]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12031,7 +13175,7 @@ func (x *MsgUpdateMetadataResponse) ProtoReflect() protoreflect.Message {
 }
 
 func (x *MsgUpdateMetadataResponse) slowProtoReflect() protoreflect.Message {
-	mi := &file_bze_dao_tx_proto_msgTypes[25]
+	mi := &file_bze_dao_tx_proto_msgTypes[27]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12393,7 +13537,7 @@ func (x *MsgUpdateElectorate) ProtoReflect() protoreflect.Message {
 }
 
 func (x *MsgUpdateElectorate) slowProtoReflect() protoreflect.Message {
-	mi := &file_bze_dao_tx_proto_msgTypes[26]
+	mi := &file_bze_dao_tx_proto_msgTypes[28]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12934,7 +14078,7 @@ func (x *MsgUpdateElectorateResponse) ProtoReflect() protoreflect.Message {
 }
 
 func (x *MsgUpdateElectorateResponse) slowProtoReflect() protoreflect.Message {
-	mi := &file_bze_dao_tx_proto_msgTypes[27]
+	mi := &file_bze_dao_tx_proto_msgTypes[29]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13390,7 +14534,7 @@ func (x *MsgUpdateMembers) ProtoReflect() protoreflect.Message {
 }
 
 func (x *MsgUpdateMembers) slowProtoReflect() protoreflect.Message {
-	mi := &file_bze_dao_tx_proto_msgTypes[28]
+	mi := &file_bze_dao_tx_proto_msgTypes[30]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14006,7 +15150,7 @@ func (x *MsgUpdateMembersResponse) ProtoReflect() protoreflect.Message {
 }
 
 func (x *MsgUpdateMembersResponse) slowProtoReflect() protoreflect.Message {
-	mi := &file_bze_dao_tx_proto_msgTypes[29]
+	mi := &file_bze_dao_tx_proto_msgTypes[31]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -15326,6 +16470,136 @@ func (x *MsgCleanupProposalResponse) GetCompleted() bool {
 	return false
 }
 
+// MsgCleanupTopUpRecords is the Msg/CleanupTopUpRecords request type.
+type MsgCleanupTopUpRecords struct {
+	state         protoimpl.MessageState
+	sizeCache     protoimpl.SizeCache
+	unknownFields protoimpl.UnknownFields
+
+	Sender string `protobuf:"bytes,1,opt,name=sender,proto3" json:"sender,omitempty"`
+	// source is sr/{reward_id} or dr/{staking_denom}.
+	Source  string `protobuf:"bytes,2,opt,name=source,proto3" json:"source,omitempty"`
+	Address string `protobuf:"bytes,3,opt,name=address,proto3" json:"address,omitempty"`
+	// start_height is where reading begins (0 = the first record). It only
+	// positions the scan and takes no part in deciding what is deleted.
+	StartHeight int64 `protobuf:"varint,4,opt,name=start_height,json=startHeight,proto3" json:"start_height,omitempty"`
+	// limit caps the records read by this message; 0 or anything above the
+	// cleanup_batch_size param means cleanup_batch_size.
+	Limit uint64 `protobuf:"varint,5,opt,name=limit,proto3" json:"limit,omitempty"`
+}
+
+func (x *MsgCleanupTopUpRecords) Reset() {
+	*x = MsgCleanupTopUpRecords{}
+	if protoimpl.UnsafeEnabled {
+		mi := &file_bze_dao_tx_proto_msgTypes[22]
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		ms.StoreMessageInfo(mi)
+	}
+}
+
+func (x *MsgCleanupTopUpRecords) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MsgCleanupTopUpRecords) ProtoMessage() {}
+
+// Deprecated: Use MsgCleanupTopUpRecords.ProtoReflect.Descriptor instead.
+func (*MsgCleanupTopUpRecords) Descriptor() ([]byte, []int) {
+	return file_bze_dao_tx_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *MsgCleanupTopUpRecords) GetSender() string {
+	if x != nil {
+		return x.Sender
+	}
+	return ""
+}
+
+func (x *MsgCleanupTopUpRecords) GetSource() string {
+	if x != nil {
+		return x.Source
+	}
+	return ""
+}
+
+func (x *MsgCleanupTopUpRecords) GetAddress() string {
+	if x != nil {
+		return x.Address
+	}
+	return ""
+}
+
+func (x *MsgCleanupTopUpRecords) GetStartHeight() int64 {
+	if x != nil {
+		return x.StartHeight
+	}
+	return 0
+}
+
+func (x *MsgCleanupTopUpRecords) GetLimit() uint64 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+// MsgCleanupTopUpRecordsResponse is the Msg/CleanupTopUpRecords response type.
+type MsgCleanupTopUpRecordsResponse struct {
+	state         protoimpl.MessageState
+	sizeCache     protoimpl.SizeCache
+	unknownFields protoimpl.UnknownFields
+
+	// read is the number of records read.
+	Read uint64 `protobuf:"varint,1,opt,name=read,proto3" json:"read,omitempty"`
+	// deleted is the number of records deleted.
+	Deleted uint64 `protobuf:"varint,2,opt,name=deleted,proto3" json:"deleted,omitempty"`
+	// next_start_height is where the next call continues: the height of the
+	// last record read plus 1 when the cap stopped this call, 0 when the pair
+	// has no more records.
+	NextStartHeight int64 `protobuf:"varint,3,opt,name=next_start_height,json=nextStartHeight,proto3" json:"next_start_height,omitempty"`
+}
+
+func (x *MsgCleanupTopUpRecordsResponse) Reset() {
+	*x = MsgCleanupTopUpRecordsResponse{}
+	if protoimpl.UnsafeEnabled {
+		mi := &file_bze_dao_tx_proto_msgTypes[23]
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		ms.StoreMessageInfo(mi)
+	}
+}
+
+func (x *MsgCleanupTopUpRecordsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MsgCleanupTopUpRecordsResponse) ProtoMessage() {}
+
+// Deprecated: Use MsgCleanupTopUpRecordsResponse.ProtoReflect.Descriptor instead.
+func (*MsgCleanupTopUpRecordsResponse) Descriptor() ([]byte, []int) {
+	return file_bze_dao_tx_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *MsgCleanupTopUpRecordsResponse) GetRead() uint64 {
+	if x != nil {
+		return x.Read
+	}
+	return 0
+}
+
+func (x *MsgCleanupTopUpRecordsResponse) GetDeleted() uint64 {
+	if x != nil {
+		return x.Deleted
+	}
+	return 0
+}
+
+func (x *MsgCleanupTopUpRecordsResponse) GetNextStartHeight() int64 {
+	if x != nil {
+		return x.NextStartHeight
+	}
+	return 0
+}
+
 // MsgUpdateDaoConfig is the Msg/UpdateDaoConfig request type.
 type MsgUpdateDaoConfig struct {
 	state         protoimpl.MessageState
@@ -15342,7 +16616,7 @@ type MsgUpdateDaoConfig struct {
 func (x *MsgUpdateDaoConfig) Reset() {
 	*x = MsgUpdateDaoConfig{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_bze_dao_tx_proto_msgTypes[22]
+		mi := &file_bze_dao_tx_proto_msgTypes[24]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -15356,7 +16630,7 @@ func (*MsgUpdateDaoConfig) ProtoMessage() {}
 
 // Deprecated: Use MsgUpdateDaoConfig.ProtoReflect.Descriptor instead.
 func (*MsgUpdateDaoConfig) Descriptor() ([]byte, []int) {
-	return file_bze_dao_tx_proto_rawDescGZIP(), []int{22}
+	return file_bze_dao_tx_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *MsgUpdateDaoConfig) GetAuthority() string {
@@ -15390,7 +16664,7 @@ type MsgUpdateDaoConfigResponse struct {
 func (x *MsgUpdateDaoConfigResponse) Reset() {
 	*x = MsgUpdateDaoConfigResponse{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_bze_dao_tx_proto_msgTypes[23]
+		mi := &file_bze_dao_tx_proto_msgTypes[25]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -15404,7 +16678,7 @@ func (*MsgUpdateDaoConfigResponse) ProtoMessage() {}
 
 // Deprecated: Use MsgUpdateDaoConfigResponse.ProtoReflect.Descriptor instead.
 func (*MsgUpdateDaoConfigResponse) Descriptor() ([]byte, []int) {
-	return file_bze_dao_tx_proto_rawDescGZIP(), []int{23}
+	return file_bze_dao_tx_proto_rawDescGZIP(), []int{25}
 }
 
 // MsgUpdateMetadata is the Msg/UpdateMetadata request type.
@@ -15424,7 +16698,7 @@ type MsgUpdateMetadata struct {
 func (x *MsgUpdateMetadata) Reset() {
 	*x = MsgUpdateMetadata{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_bze_dao_tx_proto_msgTypes[24]
+		mi := &file_bze_dao_tx_proto_msgTypes[26]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -15438,7 +16712,7 @@ func (*MsgUpdateMetadata) ProtoMessage() {}
 
 // Deprecated: Use MsgUpdateMetadata.ProtoReflect.Descriptor instead.
 func (*MsgUpdateMetadata) Descriptor() ([]byte, []int) {
-	return file_bze_dao_tx_proto_rawDescGZIP(), []int{24}
+	return file_bze_dao_tx_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *MsgUpdateMetadata) GetAuthority() string {
@@ -15479,7 +16753,7 @@ type MsgUpdateMetadataResponse struct {
 func (x *MsgUpdateMetadataResponse) Reset() {
 	*x = MsgUpdateMetadataResponse{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_bze_dao_tx_proto_msgTypes[25]
+		mi := &file_bze_dao_tx_proto_msgTypes[27]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -15493,7 +16767,7 @@ func (*MsgUpdateMetadataResponse) ProtoMessage() {}
 
 // Deprecated: Use MsgUpdateMetadataResponse.ProtoReflect.Descriptor instead.
 func (*MsgUpdateMetadataResponse) Descriptor() ([]byte, []int) {
-	return file_bze_dao_tx_proto_rawDescGZIP(), []int{25}
+	return file_bze_dao_tx_proto_rawDescGZIP(), []int{27}
 }
 
 // MsgUpdateElectorate is the Msg/UpdateElectorate request type.
@@ -15512,7 +16786,7 @@ type MsgUpdateElectorate struct {
 func (x *MsgUpdateElectorate) Reset() {
 	*x = MsgUpdateElectorate{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_bze_dao_tx_proto_msgTypes[26]
+		mi := &file_bze_dao_tx_proto_msgTypes[28]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -15526,7 +16800,7 @@ func (*MsgUpdateElectorate) ProtoMessage() {}
 
 // Deprecated: Use MsgUpdateElectorate.ProtoReflect.Descriptor instead.
 func (*MsgUpdateElectorate) Descriptor() ([]byte, []int) {
-	return file_bze_dao_tx_proto_rawDescGZIP(), []int{26}
+	return file_bze_dao_tx_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *MsgUpdateElectorate) GetAuthority() string {
@@ -15560,7 +16834,7 @@ type MsgUpdateElectorateResponse struct {
 func (x *MsgUpdateElectorateResponse) Reset() {
 	*x = MsgUpdateElectorateResponse{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_bze_dao_tx_proto_msgTypes[27]
+		mi := &file_bze_dao_tx_proto_msgTypes[29]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -15574,7 +16848,7 @@ func (*MsgUpdateElectorateResponse) ProtoMessage() {}
 
 // Deprecated: Use MsgUpdateElectorateResponse.ProtoReflect.Descriptor instead.
 func (*MsgUpdateElectorateResponse) Descriptor() ([]byte, []int) {
-	return file_bze_dao_tx_proto_rawDescGZIP(), []int{27}
+	return file_bze_dao_tx_proto_rawDescGZIP(), []int{29}
 }
 
 // MsgUpdateMembers is the Msg/UpdateMembers request type.
@@ -15595,7 +16869,7 @@ type MsgUpdateMembers struct {
 func (x *MsgUpdateMembers) Reset() {
 	*x = MsgUpdateMembers{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_bze_dao_tx_proto_msgTypes[28]
+		mi := &file_bze_dao_tx_proto_msgTypes[30]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -15609,7 +16883,7 @@ func (*MsgUpdateMembers) ProtoMessage() {}
 
 // Deprecated: Use MsgUpdateMembers.ProtoReflect.Descriptor instead.
 func (*MsgUpdateMembers) Descriptor() ([]byte, []int) {
-	return file_bze_dao_tx_proto_rawDescGZIP(), []int{28}
+	return file_bze_dao_tx_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *MsgUpdateMembers) GetAuthority() string {
@@ -15650,7 +16924,7 @@ type MsgUpdateMembersResponse struct {
 func (x *MsgUpdateMembersResponse) Reset() {
 	*x = MsgUpdateMembersResponse{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_bze_dao_tx_proto_msgTypes[29]
+		mi := &file_bze_dao_tx_proto_msgTypes[31]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -15664,7 +16938,7 @@ func (*MsgUpdateMembersResponse) ProtoMessage() {}
 
 // Deprecated: Use MsgUpdateMembersResponse.ProtoReflect.Descriptor instead.
 func (*MsgUpdateMembersResponse) Descriptor() ([]byte, []int) {
-	return file_bze_dao_tx_proto_rawDescGZIP(), []int{29}
+	return file_bze_dao_tx_proto_rawDescGZIP(), []int{31}
 }
 
 var File_bze_dao_tx_proto protoreflect.FileDescriptor
@@ -15849,7 +17123,31 @@ var file_bze_dao_tx_proto_rawDesc = []byte{
 	0x1c, 0x0a, 0x09, 0x70, 0x72, 0x6f, 0x63, 0x65, 0x73, 0x73, 0x65, 0x64, 0x18, 0x01, 0x20, 0x01,
 	0x28, 0x04, 0x52, 0x09, 0x70, 0x72, 0x6f, 0x63, 0x65, 0x73, 0x73, 0x65, 0x64, 0x12, 0x1c, 0x0a,
 	0x09, 0x63, 0x6f, 0x6d, 0x70, 0x6c, 0x65, 0x74, 0x65, 0x64, 0x18, 0x02, 0x20, 0x01, 0x28, 0x08,
-	0x52, 0x09, 0x63, 0x6f, 0x6d, 0x70, 0x6c, 0x65, 0x74, 0x65, 0x64, 0x22, 0xcb, 0x01, 0x0a, 0x12,
+	0x52, 0x09, 0x63, 0x6f, 0x6d, 0x70, 0x6c, 0x65, 0x74, 0x65, 0x64, 0x22, 0x81, 0x02, 0x0a, 0x16,
+	0x4d, 0x73, 0x67, 0x43, 0x6c, 0x65, 0x61, 0x6e, 0x75, 0x70, 0x54, 0x6f, 0x70, 0x55, 0x70, 0x52,
+	0x65, 0x63, 0x6f, 0x72, 0x64, 0x73, 0x12, 0x30, 0x0a, 0x06, 0x73, 0x65, 0x6e, 0x64, 0x65, 0x72,
+	0x18, 0x01, 0x20, 0x01, 0x28, 0x09, 0x42, 0x18, 0xd2, 0xb4, 0x2d, 0x14, 0x63, 0x6f, 0x73, 0x6d,
+	0x6f, 0x73, 0x2e, 0x41, 0x64, 0x64, 0x72, 0x65, 0x73, 0x73, 0x53, 0x74, 0x72, 0x69, 0x6e, 0x67,
+	0x52, 0x06, 0x73, 0x65, 0x6e, 0x64, 0x65, 0x72, 0x12, 0x16, 0x0a, 0x06, 0x73, 0x6f, 0x75, 0x72,
+	0x63, 0x65, 0x18, 0x02, 0x20, 0x01, 0x28, 0x09, 0x52, 0x06, 0x73, 0x6f, 0x75, 0x72, 0x63, 0x65,
+	0x12, 0x32, 0x0a, 0x07, 0x61, 0x64, 0x64, 0x72, 0x65, 0x73, 0x73, 0x18, 0x03, 0x20, 0x01, 0x28,
+	0x09, 0x42, 0x18, 0xd2, 0xb4, 0x2d, 0x14, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x2e, 0x41, 0x64,
+	0x64, 0x72, 0x65, 0x73, 0x73, 0x53, 0x74, 0x72, 0x69, 0x6e, 0x67, 0x52, 0x07, 0x61, 0x64, 0x64,
+	0x72, 0x65, 0x73, 0x73, 0x12, 0x21, 0x0a, 0x0c, 0x73, 0x74, 0x61, 0x72, 0x74, 0x5f, 0x68, 0x65,
+	0x69, 0x67, 0x68, 0x74, 0x18, 0x04, 0x20, 0x01, 0x28, 0x03, 0x52, 0x0b, 0x73, 0x74, 0x61, 0x72,
+	0x74, 0x48, 0x65, 0x69, 0x67, 0x68, 0x74, 0x12, 0x14, 0x0a, 0x05, 0x6c, 0x69, 0x6d, 0x69, 0x74,
+	0x18, 0x05, 0x20, 0x01, 0x28, 0x04, 0x52, 0x05, 0x6c, 0x69, 0x6d, 0x69, 0x74, 0x3a, 0x30, 0x82,
+	0xe7, 0xb0, 0x2a, 0x06, 0x73, 0x65, 0x6e, 0x64, 0x65, 0x72, 0x8a, 0xe7, 0xb0, 0x2a, 0x20, 0x62,
+	0x7a, 0x65, 0x2f, 0x78, 0x2f, 0x64, 0x61, 0x6f, 0x2f, 0x4d, 0x73, 0x67, 0x43, 0x6c, 0x65, 0x61,
+	0x6e, 0x75, 0x70, 0x54, 0x6f, 0x70, 0x55, 0x70, 0x52, 0x65, 0x63, 0x6f, 0x72, 0x64, 0x73, 0x22,
+	0x7a, 0x0a, 0x1e, 0x4d, 0x73, 0x67, 0x43, 0x6c, 0x65, 0x61, 0x6e, 0x75, 0x70, 0x54, 0x6f, 0x70,
+	0x55, 0x70, 0x52, 0x65, 0x63, 0x6f, 0x72, 0x64, 0x73, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73,
+	0x65, 0x12, 0x12, 0x0a, 0x04, 0x72, 0x65, 0x61, 0x64, 0x18, 0x01, 0x20, 0x01, 0x28, 0x04, 0x52,
+	0x04, 0x72, 0x65, 0x61, 0x64, 0x12, 0x18, 0x0a, 0x07, 0x64, 0x65, 0x6c, 0x65, 0x74, 0x65, 0x64,
+	0x18, 0x02, 0x20, 0x01, 0x28, 0x04, 0x52, 0x07, 0x64, 0x65, 0x6c, 0x65, 0x74, 0x65, 0x64, 0x12,
+	0x2a, 0x0a, 0x11, 0x6e, 0x65, 0x78, 0x74, 0x5f, 0x73, 0x74, 0x61, 0x72, 0x74, 0x5f, 0x68, 0x65,
+	0x69, 0x67, 0x68, 0x74, 0x18, 0x03, 0x20, 0x01, 0x28, 0x03, 0x52, 0x0f, 0x6e, 0x65, 0x78, 0x74,
+	0x53, 0x74, 0x61, 0x72, 0x74, 0x48, 0x65, 0x69, 0x67, 0x68, 0x74, 0x22, 0xcb, 0x01, 0x0a, 0x12,
 	0x4d, 0x73, 0x67, 0x55, 0x70, 0x64, 0x61, 0x74, 0x65, 0x44, 0x61, 0x6f, 0x43, 0x6f, 0x6e, 0x66,
 	0x69, 0x67, 0x12, 0x36, 0x0a, 0x09, 0x61, 0x75, 0x74, 0x68, 0x6f, 0x72, 0x69, 0x74, 0x79, 0x18,
 	0x01, 0x20, 0x01, 0x28, 0x09, 0x42, 0x18, 0xd2, 0xb4, 0x2d, 0x14, 0x63, 0x6f, 0x73, 0x6d, 0x6f,
@@ -15910,8 +17208,8 @@ var file_bze_dao_tx_proto_rawDesc = []byte{
 	0x69, 0x74, 0x79, 0x8a, 0xe7, 0xb0, 0x2a, 0x1a, 0x62, 0x7a, 0x65, 0x2f, 0x78, 0x2f, 0x64, 0x61,
 	0x6f, 0x2f, 0x4d, 0x73, 0x67, 0x55, 0x70, 0x64, 0x61, 0x74, 0x65, 0x4d, 0x65, 0x6d, 0x62, 0x65,
 	0x72, 0x73, 0x22, 0x1a, 0x0a, 0x18, 0x4d, 0x73, 0x67, 0x55, 0x70, 0x64, 0x61, 0x74, 0x65, 0x4d,
-	0x65, 0x6d, 0x62, 0x65, 0x72, 0x73, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x32, 0xd7,
-	0x09, 0x0a, 0x03, 0x4d, 0x73, 0x67, 0x12, 0x4a, 0x0a, 0x0c, 0x55, 0x70, 0x64, 0x61, 0x74, 0x65,
+	0x65, 0x6d, 0x62, 0x65, 0x72, 0x73, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x32, 0xb8,
+	0x0a, 0x0a, 0x03, 0x4d, 0x73, 0x67, 0x12, 0x4a, 0x0a, 0x0c, 0x55, 0x70, 0x64, 0x61, 0x74, 0x65,
 	0x50, 0x61, 0x72, 0x61, 0x6d, 0x73, 0x12, 0x18, 0x2e, 0x62, 0x7a, 0x65, 0x2e, 0x64, 0x61, 0x6f,
 	0x2e, 0x4d, 0x73, 0x67, 0x55, 0x70, 0x64, 0x61, 0x74, 0x65, 0x50, 0x61, 0x72, 0x61, 0x6d, 0x73,
 	0x1a, 0x20, 0x2e, 0x62, 0x7a, 0x65, 0x2e, 0x64, 0x61, 0x6f, 0x2e, 0x4d, 0x73, 0x67, 0x55, 0x70,
@@ -15967,36 +17265,42 @@ var file_bze_dao_tx_proto_rawDesc = []byte{
 	0x6c, 0x65, 0x61, 0x6e, 0x75, 0x70, 0x50, 0x72, 0x6f, 0x70, 0x6f, 0x73, 0x61, 0x6c, 0x1a, 0x23,
 	0x2e, 0x62, 0x7a, 0x65, 0x2e, 0x64, 0x61, 0x6f, 0x2e, 0x4d, 0x73, 0x67, 0x43, 0x6c, 0x65, 0x61,
 	0x6e, 0x75, 0x70, 0x50, 0x72, 0x6f, 0x70, 0x6f, 0x73, 0x61, 0x6c, 0x52, 0x65, 0x73, 0x70, 0x6f,
-	0x6e, 0x73, 0x65, 0x12, 0x53, 0x0a, 0x0f, 0x55, 0x70, 0x64, 0x61, 0x74, 0x65, 0x44, 0x61, 0x6f,
-	0x43, 0x6f, 0x6e, 0x66, 0x69, 0x67, 0x12, 0x1b, 0x2e, 0x62, 0x7a, 0x65, 0x2e, 0x64, 0x61, 0x6f,
-	0x2e, 0x4d, 0x73, 0x67, 0x55, 0x70, 0x64, 0x61, 0x74, 0x65, 0x44, 0x61, 0x6f, 0x43, 0x6f, 0x6e,
-	0x66, 0x69, 0x67, 0x1a, 0x23, 0x2e, 0x62, 0x7a, 0x65, 0x2e, 0x64, 0x61, 0x6f, 0x2e, 0x4d, 0x73,
-	0x67, 0x55, 0x70, 0x64, 0x61, 0x74, 0x65, 0x44, 0x61, 0x6f, 0x43, 0x6f, 0x6e, 0x66, 0x69, 0x67,
-	0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x12, 0x50, 0x0a, 0x0e, 0x55, 0x70, 0x64, 0x61,
-	0x74, 0x65, 0x4d, 0x65, 0x74, 0x61, 0x64, 0x61, 0x74, 0x61, 0x12, 0x1a, 0x2e, 0x62, 0x7a, 0x65,
-	0x2e, 0x64, 0x61, 0x6f, 0x2e, 0x4d, 0x73, 0x67, 0x55, 0x70, 0x64, 0x61, 0x74, 0x65, 0x4d, 0x65,
-	0x74, 0x61, 0x64, 0x61, 0x74, 0x61, 0x1a, 0x22, 0x2e, 0x62, 0x7a, 0x65, 0x2e, 0x64, 0x61, 0x6f,
-	0x2e, 0x4d, 0x73, 0x67, 0x55, 0x70, 0x64, 0x61, 0x74, 0x65, 0x4d, 0x65, 0x74, 0x61, 0x64, 0x61,
-	0x74, 0x61, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x12, 0x56, 0x0a, 0x10, 0x55, 0x70,
-	0x64, 0x61, 0x74, 0x65, 0x45, 0x6c, 0x65, 0x63, 0x74, 0x6f, 0x72, 0x61, 0x74, 0x65, 0x12, 0x1c,
-	0x2e, 0x62, 0x7a, 0x65, 0x2e, 0x64, 0x61, 0x6f, 0x2e, 0x4d, 0x73, 0x67, 0x55, 0x70, 0x64, 0x61,
-	0x74, 0x65, 0x45, 0x6c, 0x65, 0x63, 0x74, 0x6f, 0x72, 0x61, 0x74, 0x65, 0x1a, 0x24, 0x2e, 0x62,
-	0x7a, 0x65, 0x2e, 0x64, 0x61, 0x6f, 0x2e, 0x4d, 0x73, 0x67, 0x55, 0x70, 0x64, 0x61, 0x74, 0x65,
-	0x45, 0x6c, 0x65, 0x63, 0x74, 0x6f, 0x72, 0x61, 0x74, 0x65, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e,
-	0x73, 0x65, 0x12, 0x4d, 0x0a, 0x0d, 0x55, 0x70, 0x64, 0x61, 0x74, 0x65, 0x4d, 0x65, 0x6d, 0x62,
-	0x65, 0x72, 0x73, 0x12, 0x19, 0x2e, 0x62, 0x7a, 0x65, 0x2e, 0x64, 0x61, 0x6f, 0x2e, 0x4d, 0x73,
-	0x67, 0x55, 0x70, 0x64, 0x61, 0x74, 0x65, 0x4d, 0x65, 0x6d, 0x62, 0x65, 0x72, 0x73, 0x1a, 0x21,
-	0x2e, 0x62, 0x7a, 0x65, 0x2e, 0x64, 0x61, 0x6f, 0x2e, 0x4d, 0x73, 0x67, 0x55, 0x70, 0x64, 0x61,
-	0x74, 0x65, 0x4d, 0x65, 0x6d, 0x62, 0x65, 0x72, 0x73, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73,
-	0x65, 0x1a, 0x05, 0x80, 0xe7, 0xb0, 0x2a, 0x01, 0x42, 0x7d, 0x0a, 0x0b, 0x63, 0x6f, 0x6d, 0x2e,
-	0x62, 0x7a, 0x65, 0x2e, 0x64, 0x61, 0x6f, 0x42, 0x07, 0x54, 0x78, 0x50, 0x72, 0x6f, 0x74, 0x6f,
-	0x50, 0x01, 0x5a, 0x28, 0x67, 0x69, 0x74, 0x68, 0x75, 0x62, 0x2e, 0x63, 0x6f, 0x6d, 0x2f, 0x62,
-	0x7a, 0x65, 0x2d, 0x61, 0x6c, 0x70, 0x68, 0x61, 0x74, 0x65, 0x61, 0x6d, 0x2f, 0x62, 0x7a, 0x65,
-	0x2f, 0x61, 0x70, 0x69, 0x2f, 0x62, 0x7a, 0x65, 0x2f, 0x64, 0x61, 0x6f, 0xa2, 0x02, 0x03, 0x42,
-	0x44, 0x58, 0xaa, 0x02, 0x07, 0x42, 0x7a, 0x65, 0x2e, 0x44, 0x61, 0x6f, 0xca, 0x02, 0x07, 0x42,
-	0x7a, 0x65, 0x5c, 0x44, 0x61, 0x6f, 0xe2, 0x02, 0x13, 0x42, 0x7a, 0x65, 0x5c, 0x44, 0x61, 0x6f,
-	0x5c, 0x47, 0x50, 0x42, 0x4d, 0x65, 0x74, 0x61, 0x64, 0x61, 0x74, 0x61, 0xea, 0x02, 0x08, 0x42,
-	0x7a, 0x65, 0x3a, 0x3a, 0x44, 0x61, 0x6f, 0x62, 0x06, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x33,
+	0x6e, 0x73, 0x65, 0x12, 0x5f, 0x0a, 0x13, 0x43, 0x6c, 0x65, 0x61, 0x6e, 0x75, 0x70, 0x54, 0x6f,
+	0x70, 0x55, 0x70, 0x52, 0x65, 0x63, 0x6f, 0x72, 0x64, 0x73, 0x12, 0x1f, 0x2e, 0x62, 0x7a, 0x65,
+	0x2e, 0x64, 0x61, 0x6f, 0x2e, 0x4d, 0x73, 0x67, 0x43, 0x6c, 0x65, 0x61, 0x6e, 0x75, 0x70, 0x54,
+	0x6f, 0x70, 0x55, 0x70, 0x52, 0x65, 0x63, 0x6f, 0x72, 0x64, 0x73, 0x1a, 0x27, 0x2e, 0x62, 0x7a,
+	0x65, 0x2e, 0x64, 0x61, 0x6f, 0x2e, 0x4d, 0x73, 0x67, 0x43, 0x6c, 0x65, 0x61, 0x6e, 0x75, 0x70,
+	0x54, 0x6f, 0x70, 0x55, 0x70, 0x52, 0x65, 0x63, 0x6f, 0x72, 0x64, 0x73, 0x52, 0x65, 0x73, 0x70,
+	0x6f, 0x6e, 0x73, 0x65, 0x12, 0x53, 0x0a, 0x0f, 0x55, 0x70, 0x64, 0x61, 0x74, 0x65, 0x44, 0x61,
+	0x6f, 0x43, 0x6f, 0x6e, 0x66, 0x69, 0x67, 0x12, 0x1b, 0x2e, 0x62, 0x7a, 0x65, 0x2e, 0x64, 0x61,
+	0x6f, 0x2e, 0x4d, 0x73, 0x67, 0x55, 0x70, 0x64, 0x61, 0x74, 0x65, 0x44, 0x61, 0x6f, 0x43, 0x6f,
+	0x6e, 0x66, 0x69, 0x67, 0x1a, 0x23, 0x2e, 0x62, 0x7a, 0x65, 0x2e, 0x64, 0x61, 0x6f, 0x2e, 0x4d,
+	0x73, 0x67, 0x55, 0x70, 0x64, 0x61, 0x74, 0x65, 0x44, 0x61, 0x6f, 0x43, 0x6f, 0x6e, 0x66, 0x69,
+	0x67, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x12, 0x50, 0x0a, 0x0e, 0x55, 0x70, 0x64,
+	0x61, 0x74, 0x65, 0x4d, 0x65, 0x74, 0x61, 0x64, 0x61, 0x74, 0x61, 0x12, 0x1a, 0x2e, 0x62, 0x7a,
+	0x65, 0x2e, 0x64, 0x61, 0x6f, 0x2e, 0x4d, 0x73, 0x67, 0x55, 0x70, 0x64, 0x61, 0x74, 0x65, 0x4d,
+	0x65, 0x74, 0x61, 0x64, 0x61, 0x74, 0x61, 0x1a, 0x22, 0x2e, 0x62, 0x7a, 0x65, 0x2e, 0x64, 0x61,
+	0x6f, 0x2e, 0x4d, 0x73, 0x67, 0x55, 0x70, 0x64, 0x61, 0x74, 0x65, 0x4d, 0x65, 0x74, 0x61, 0x64,
+	0x61, 0x74, 0x61, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x12, 0x56, 0x0a, 0x10, 0x55,
+	0x70, 0x64, 0x61, 0x74, 0x65, 0x45, 0x6c, 0x65, 0x63, 0x74, 0x6f, 0x72, 0x61, 0x74, 0x65, 0x12,
+	0x1c, 0x2e, 0x62, 0x7a, 0x65, 0x2e, 0x64, 0x61, 0x6f, 0x2e, 0x4d, 0x73, 0x67, 0x55, 0x70, 0x64,
+	0x61, 0x74, 0x65, 0x45, 0x6c, 0x65, 0x63, 0x74, 0x6f, 0x72, 0x61, 0x74, 0x65, 0x1a, 0x24, 0x2e,
+	0x62, 0x7a, 0x65, 0x2e, 0x64, 0x61, 0x6f, 0x2e, 0x4d, 0x73, 0x67, 0x55, 0x70, 0x64, 0x61, 0x74,
+	0x65, 0x45, 0x6c, 0x65, 0x63, 0x74, 0x6f, 0x72, 0x61, 0x74, 0x65, 0x52, 0x65, 0x73, 0x70, 0x6f,
+	0x6e, 0x73, 0x65, 0x12, 0x4d, 0x0a, 0x0d, 0x55, 0x70, 0x64, 0x61, 0x74, 0x65, 0x4d, 0x65, 0x6d,
+	0x62, 0x65, 0x72, 0x73, 0x12, 0x19, 0x2e, 0x62, 0x7a, 0x65, 0x2e, 0x64, 0x61, 0x6f, 0x2e, 0x4d,
+	0x73, 0x67, 0x55, 0x70, 0x64, 0x61, 0x74, 0x65, 0x4d, 0x65, 0x6d, 0x62, 0x65, 0x72, 0x73, 0x1a,
+	0x21, 0x2e, 0x62, 0x7a, 0x65, 0x2e, 0x64, 0x61, 0x6f, 0x2e, 0x4d, 0x73, 0x67, 0x55, 0x70, 0x64,
+	0x61, 0x74, 0x65, 0x4d, 0x65, 0x6d, 0x62, 0x65, 0x72, 0x73, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e,
+	0x73, 0x65, 0x1a, 0x05, 0x80, 0xe7, 0xb0, 0x2a, 0x01, 0x42, 0x7d, 0x0a, 0x0b, 0x63, 0x6f, 0x6d,
+	0x2e, 0x62, 0x7a, 0x65, 0x2e, 0x64, 0x61, 0x6f, 0x42, 0x07, 0x54, 0x78, 0x50, 0x72, 0x6f, 0x74,
+	0x6f, 0x50, 0x01, 0x5a, 0x28, 0x67, 0x69, 0x74, 0x68, 0x75, 0x62, 0x2e, 0x63, 0x6f, 0x6d, 0x2f,
+	0x62, 0x7a, 0x65, 0x2d, 0x61, 0x6c, 0x70, 0x68, 0x61, 0x74, 0x65, 0x61, 0x6d, 0x2f, 0x62, 0x7a,
+	0x65, 0x2f, 0x61, 0x70, 0x69, 0x2f, 0x62, 0x7a, 0x65, 0x2f, 0x64, 0x61, 0x6f, 0xa2, 0x02, 0x03,
+	0x42, 0x44, 0x58, 0xaa, 0x02, 0x07, 0x42, 0x7a, 0x65, 0x2e, 0x44, 0x61, 0x6f, 0xca, 0x02, 0x07,
+	0x42, 0x7a, 0x65, 0x5c, 0x44, 0x61, 0x6f, 0xe2, 0x02, 0x13, 0x42, 0x7a, 0x65, 0x5c, 0x44, 0x61,
+	0x6f, 0x5c, 0x47, 0x50, 0x42, 0x4d, 0x65, 0x74, 0x61, 0x64, 0x61, 0x74, 0x61, 0xea, 0x02, 0x08,
+	0x42, 0x7a, 0x65, 0x3a, 0x3a, 0x44, 0x61, 0x6f, 0x62, 0x06, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x33,
 }
 
 var (
@@ -16011,7 +17315,7 @@ func file_bze_dao_tx_proto_rawDescGZIP() []byte {
 	return file_bze_dao_tx_proto_rawDescData
 }
 
-var file_bze_dao_tx_proto_msgTypes = make([]protoimpl.MessageInfo, 30)
+var file_bze_dao_tx_proto_msgTypes = make([]protoimpl.MessageInfo, 32)
 var file_bze_dao_tx_proto_goTypes = []interface{}{
 	(*MsgUpdateParams)(nil),                    // 0: bze.dao.MsgUpdateParams
 	(*MsgUpdateParamsResponse)(nil),            // 1: bze.dao.MsgUpdateParamsResponse
@@ -16035,33 +17339,35 @@ var file_bze_dao_tx_proto_goTypes = []interface{}{
 	(*MsgSettleProposalResponse)(nil),          // 19: bze.dao.MsgSettleProposalResponse
 	(*MsgCleanupProposal)(nil),                 // 20: bze.dao.MsgCleanupProposal
 	(*MsgCleanupProposalResponse)(nil),         // 21: bze.dao.MsgCleanupProposalResponse
-	(*MsgUpdateDaoConfig)(nil),                 // 22: bze.dao.MsgUpdateDaoConfig
-	(*MsgUpdateDaoConfigResponse)(nil),         // 23: bze.dao.MsgUpdateDaoConfigResponse
-	(*MsgUpdateMetadata)(nil),                  // 24: bze.dao.MsgUpdateMetadata
-	(*MsgUpdateMetadataResponse)(nil),          // 25: bze.dao.MsgUpdateMetadataResponse
-	(*MsgUpdateElectorate)(nil),                // 26: bze.dao.MsgUpdateElectorate
-	(*MsgUpdateElectorateResponse)(nil),        // 27: bze.dao.MsgUpdateElectorateResponse
-	(*MsgUpdateMembers)(nil),                   // 28: bze.dao.MsgUpdateMembers
-	(*MsgUpdateMembersResponse)(nil),           // 29: bze.dao.MsgUpdateMembersResponse
-	(*Params)(nil),                             // 30: bze.dao.Params
-	(DaoType)(0),                               // 31: bze.dao.DaoType
-	(*DaoConfig)(nil),                          // 32: bze.dao.DaoConfig
-	(*StakeElectorate)(nil),                    // 33: bze.dao.StakeElectorate
-	(*anypb.Any)(nil),                          // 34: google.protobuf.Any
-	(VoteOption)(0),                            // 35: bze.dao.VoteOption
-	(ProposalStatus)(0),                        // 36: bze.dao.ProposalStatus
+	(*MsgCleanupTopUpRecords)(nil),             // 22: bze.dao.MsgCleanupTopUpRecords
+	(*MsgCleanupTopUpRecordsResponse)(nil),     // 23: bze.dao.MsgCleanupTopUpRecordsResponse
+	(*MsgUpdateDaoConfig)(nil),                 // 24: bze.dao.MsgUpdateDaoConfig
+	(*MsgUpdateDaoConfigResponse)(nil),         // 25: bze.dao.MsgUpdateDaoConfigResponse
+	(*MsgUpdateMetadata)(nil),                  // 26: bze.dao.MsgUpdateMetadata
+	(*MsgUpdateMetadataResponse)(nil),          // 27: bze.dao.MsgUpdateMetadataResponse
+	(*MsgUpdateElectorate)(nil),                // 28: bze.dao.MsgUpdateElectorate
+	(*MsgUpdateElectorateResponse)(nil),        // 29: bze.dao.MsgUpdateElectorateResponse
+	(*MsgUpdateMembers)(nil),                   // 30: bze.dao.MsgUpdateMembers
+	(*MsgUpdateMembersResponse)(nil),           // 31: bze.dao.MsgUpdateMembersResponse
+	(*Params)(nil),                             // 32: bze.dao.Params
+	(DaoType)(0),                               // 33: bze.dao.DaoType
+	(*DaoConfig)(nil),                          // 34: bze.dao.DaoConfig
+	(*StakeElectorate)(nil),                    // 35: bze.dao.StakeElectorate
+	(*anypb.Any)(nil),                          // 36: google.protobuf.Any
+	(VoteOption)(0),                            // 37: bze.dao.VoteOption
+	(ProposalStatus)(0),                        // 38: bze.dao.ProposalStatus
 }
 var file_bze_dao_tx_proto_depIdxs = []int32{
-	30, // 0: bze.dao.MsgUpdateParams.params:type_name -> bze.dao.Params
-	31, // 1: bze.dao.MsgCreateDao.type:type_name -> bze.dao.DaoType
-	32, // 2: bze.dao.MsgCreateDao.config:type_name -> bze.dao.DaoConfig
-	33, // 3: bze.dao.MsgCreateDao.electorate:type_name -> bze.dao.StakeElectorate
-	34, // 4: bze.dao.MsgAdminExecute.msgs:type_name -> google.protobuf.Any
-	34, // 5: bze.dao.MsgSubmitProposal.msgs:type_name -> google.protobuf.Any
-	35, // 6: bze.dao.MsgVote.option:type_name -> bze.dao.VoteOption
-	36, // 7: bze.dao.MsgSettleProposalResponse.status:type_name -> bze.dao.ProposalStatus
-	32, // 8: bze.dao.MsgUpdateDaoConfig.config:type_name -> bze.dao.DaoConfig
-	33, // 9: bze.dao.MsgUpdateElectorate.electorate:type_name -> bze.dao.StakeElectorate
+	32, // 0: bze.dao.MsgUpdateParams.params:type_name -> bze.dao.Params
+	33, // 1: bze.dao.MsgCreateDao.type:type_name -> bze.dao.DaoType
+	34, // 2: bze.dao.MsgCreateDao.config:type_name -> bze.dao.DaoConfig
+	35, // 3: bze.dao.MsgCreateDao.electorate:type_name -> bze.dao.StakeElectorate
+	36, // 4: bze.dao.MsgAdminExecute.msgs:type_name -> google.protobuf.Any
+	36, // 5: bze.dao.MsgSubmitProposal.msgs:type_name -> google.protobuf.Any
+	37, // 6: bze.dao.MsgVote.option:type_name -> bze.dao.VoteOption
+	38, // 7: bze.dao.MsgSettleProposalResponse.status:type_name -> bze.dao.ProposalStatus
+	34, // 8: bze.dao.MsgUpdateDaoConfig.config:type_name -> bze.dao.DaoConfig
+	35, // 9: bze.dao.MsgUpdateElectorate.electorate:type_name -> bze.dao.StakeElectorate
 	0,  // 10: bze.dao.Msg.UpdateParams:input_type -> bze.dao.MsgUpdateParams
 	2,  // 11: bze.dao.Msg.CreateDao:input_type -> bze.dao.MsgCreateDao
 	4,  // 12: bze.dao.Msg.AdminExecute:input_type -> bze.dao.MsgAdminExecute
@@ -16073,27 +17379,29 @@ var file_bze_dao_tx_proto_depIdxs = []int32{
 	16, // 18: bze.dao.Msg.CancelProposal:input_type -> bze.dao.MsgCancelProposal
 	18, // 19: bze.dao.Msg.SettleProposal:input_type -> bze.dao.MsgSettleProposal
 	20, // 20: bze.dao.Msg.CleanupProposal:input_type -> bze.dao.MsgCleanupProposal
-	22, // 21: bze.dao.Msg.UpdateDaoConfig:input_type -> bze.dao.MsgUpdateDaoConfig
-	24, // 22: bze.dao.Msg.UpdateMetadata:input_type -> bze.dao.MsgUpdateMetadata
-	26, // 23: bze.dao.Msg.UpdateElectorate:input_type -> bze.dao.MsgUpdateElectorate
-	28, // 24: bze.dao.Msg.UpdateMembers:input_type -> bze.dao.MsgUpdateMembers
-	1,  // 25: bze.dao.Msg.UpdateParams:output_type -> bze.dao.MsgUpdateParamsResponse
-	3,  // 26: bze.dao.Msg.CreateDao:output_type -> bze.dao.MsgCreateDaoResponse
-	5,  // 27: bze.dao.Msg.AdminExecute:output_type -> bze.dao.MsgAdminExecuteResponse
-	7,  // 28: bze.dao.Msg.NominateAdmin:output_type -> bze.dao.MsgNominateAdminResponse
-	9,  // 29: bze.dao.Msg.AcceptAdminNomination:output_type -> bze.dao.MsgAcceptAdminNominationResponse
-	11, // 30: bze.dao.Msg.WithdrawAdminNomination:output_type -> bze.dao.MsgWithdrawAdminNominationResponse
-	13, // 31: bze.dao.Msg.SubmitProposal:output_type -> bze.dao.MsgSubmitProposalResponse
-	15, // 32: bze.dao.Msg.Vote:output_type -> bze.dao.MsgVoteResponse
-	17, // 33: bze.dao.Msg.CancelProposal:output_type -> bze.dao.MsgCancelProposalResponse
-	19, // 34: bze.dao.Msg.SettleProposal:output_type -> bze.dao.MsgSettleProposalResponse
-	21, // 35: bze.dao.Msg.CleanupProposal:output_type -> bze.dao.MsgCleanupProposalResponse
-	23, // 36: bze.dao.Msg.UpdateDaoConfig:output_type -> bze.dao.MsgUpdateDaoConfigResponse
-	25, // 37: bze.dao.Msg.UpdateMetadata:output_type -> bze.dao.MsgUpdateMetadataResponse
-	27, // 38: bze.dao.Msg.UpdateElectorate:output_type -> bze.dao.MsgUpdateElectorateResponse
-	29, // 39: bze.dao.Msg.UpdateMembers:output_type -> bze.dao.MsgUpdateMembersResponse
-	25, // [25:40] is the sub-list for method output_type
-	10, // [10:25] is the sub-list for method input_type
+	22, // 21: bze.dao.Msg.CleanupTopUpRecords:input_type -> bze.dao.MsgCleanupTopUpRecords
+	24, // 22: bze.dao.Msg.UpdateDaoConfig:input_type -> bze.dao.MsgUpdateDaoConfig
+	26, // 23: bze.dao.Msg.UpdateMetadata:input_type -> bze.dao.MsgUpdateMetadata
+	28, // 24: bze.dao.Msg.UpdateElectorate:input_type -> bze.dao.MsgUpdateElectorate
+	30, // 25: bze.dao.Msg.UpdateMembers:input_type -> bze.dao.MsgUpdateMembers
+	1,  // 26: bze.dao.Msg.UpdateParams:output_type -> bze.dao.MsgUpdateParamsResponse
+	3,  // 27: bze.dao.Msg.CreateDao:output_type -> bze.dao.MsgCreateDaoResponse
+	5,  // 28: bze.dao.Msg.AdminExecute:output_type -> bze.dao.MsgAdminExecuteResponse
+	7,  // 29: bze.dao.Msg.NominateAdmin:output_type -> bze.dao.MsgNominateAdminResponse
+	9,  // 30: bze.dao.Msg.AcceptAdminNomination:output_type -> bze.dao.MsgAcceptAdminNominationResponse
+	11, // 31: bze.dao.Msg.WithdrawAdminNomination:output_type -> bze.dao.MsgWithdrawAdminNominationResponse
+	13, // 32: bze.dao.Msg.SubmitProposal:output_type -> bze.dao.MsgSubmitProposalResponse
+	15, // 33: bze.dao.Msg.Vote:output_type -> bze.dao.MsgVoteResponse
+	17, // 34: bze.dao.Msg.CancelProposal:output_type -> bze.dao.MsgCancelProposalResponse
+	19, // 35: bze.dao.Msg.SettleProposal:output_type -> bze.dao.MsgSettleProposalResponse
+	21, // 36: bze.dao.Msg.CleanupProposal:output_type -> bze.dao.MsgCleanupProposalResponse
+	23, // 37: bze.dao.Msg.CleanupTopUpRecords:output_type -> bze.dao.MsgCleanupTopUpRecordsResponse
+	25, // 38: bze.dao.Msg.UpdateDaoConfig:output_type -> bze.dao.MsgUpdateDaoConfigResponse
+	27, // 39: bze.dao.Msg.UpdateMetadata:output_type -> bze.dao.MsgUpdateMetadataResponse
+	29, // 40: bze.dao.Msg.UpdateElectorate:output_type -> bze.dao.MsgUpdateElectorateResponse
+	31, // 41: bze.dao.Msg.UpdateMembers:output_type -> bze.dao.MsgUpdateMembersResponse
+	26, // [26:42] is the sub-list for method output_type
+	10, // [10:26] is the sub-list for method input_type
 	10, // [10:10] is the sub-list for extension type_name
 	10, // [10:10] is the sub-list for extension extendee
 	0,  // [0:10] is the sub-list for field type_name
@@ -16372,7 +17680,7 @@ func file_bze_dao_tx_proto_init() {
 			}
 		}
 		file_bze_dao_tx_proto_msgTypes[22].Exporter = func(v interface{}, i int) interface{} {
-			switch v := v.(*MsgUpdateDaoConfig); i {
+			switch v := v.(*MsgCleanupTopUpRecords); i {
 			case 0:
 				return &v.state
 			case 1:
@@ -16384,7 +17692,7 @@ func file_bze_dao_tx_proto_init() {
 			}
 		}
 		file_bze_dao_tx_proto_msgTypes[23].Exporter = func(v interface{}, i int) interface{} {
-			switch v := v.(*MsgUpdateDaoConfigResponse); i {
+			switch v := v.(*MsgCleanupTopUpRecordsResponse); i {
 			case 0:
 				return &v.state
 			case 1:
@@ -16396,7 +17704,7 @@ func file_bze_dao_tx_proto_init() {
 			}
 		}
 		file_bze_dao_tx_proto_msgTypes[24].Exporter = func(v interface{}, i int) interface{} {
-			switch v := v.(*MsgUpdateMetadata); i {
+			switch v := v.(*MsgUpdateDaoConfig); i {
 			case 0:
 				return &v.state
 			case 1:
@@ -16408,7 +17716,7 @@ func file_bze_dao_tx_proto_init() {
 			}
 		}
 		file_bze_dao_tx_proto_msgTypes[25].Exporter = func(v interface{}, i int) interface{} {
-			switch v := v.(*MsgUpdateMetadataResponse); i {
+			switch v := v.(*MsgUpdateDaoConfigResponse); i {
 			case 0:
 				return &v.state
 			case 1:
@@ -16420,7 +17728,7 @@ func file_bze_dao_tx_proto_init() {
 			}
 		}
 		file_bze_dao_tx_proto_msgTypes[26].Exporter = func(v interface{}, i int) interface{} {
-			switch v := v.(*MsgUpdateElectorate); i {
+			switch v := v.(*MsgUpdateMetadata); i {
 			case 0:
 				return &v.state
 			case 1:
@@ -16432,7 +17740,7 @@ func file_bze_dao_tx_proto_init() {
 			}
 		}
 		file_bze_dao_tx_proto_msgTypes[27].Exporter = func(v interface{}, i int) interface{} {
-			switch v := v.(*MsgUpdateElectorateResponse); i {
+			switch v := v.(*MsgUpdateMetadataResponse); i {
 			case 0:
 				return &v.state
 			case 1:
@@ -16444,7 +17752,7 @@ func file_bze_dao_tx_proto_init() {
 			}
 		}
 		file_bze_dao_tx_proto_msgTypes[28].Exporter = func(v interface{}, i int) interface{} {
-			switch v := v.(*MsgUpdateMembers); i {
+			switch v := v.(*MsgUpdateElectorate); i {
 			case 0:
 				return &v.state
 			case 1:
@@ -16456,6 +17764,30 @@ func file_bze_dao_tx_proto_init() {
 			}
 		}
 		file_bze_dao_tx_proto_msgTypes[29].Exporter = func(v interface{}, i int) interface{} {
+			switch v := v.(*MsgUpdateElectorateResponse); i {
+			case 0:
+				return &v.state
+			case 1:
+				return &v.sizeCache
+			case 2:
+				return &v.unknownFields
+			default:
+				return nil
+			}
+		}
+		file_bze_dao_tx_proto_msgTypes[30].Exporter = func(v interface{}, i int) interface{} {
+			switch v := v.(*MsgUpdateMembers); i {
+			case 0:
+				return &v.state
+			case 1:
+				return &v.sizeCache
+			case 2:
+				return &v.unknownFields
+			default:
+				return nil
+			}
+		}
+		file_bze_dao_tx_proto_msgTypes[31].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*MsgUpdateMembersResponse); i {
 			case 0:
 				return &v.state
@@ -16474,7 +17806,7 @@ func file_bze_dao_tx_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: file_bze_dao_tx_proto_rawDesc,
 			NumEnums:      0,
-			NumMessages:   30,
+			NumMessages:   32,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

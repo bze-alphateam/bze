@@ -30,11 +30,11 @@ func (h stakingRewardHooks) AfterStakingRewardJoin(ctx sdk.Context, rewardId, ad
 	return nil
 }
 
-// AfterStakingRewardIncrease moves the join height to the top-up's block, as
-// a new join, so stake added during a vote cannot weigh on proposals already
-// open.
-func (h stakingRewardHooks) AfterStakingRewardIncrease(ctx sdk.Context, rewardId, address string, _, _ math.Int, _ string) error {
-	h.k.afterSourceJoin(ctx, types.StakingRewardSource(rewardId), address)
+// AfterStakingRewardIncrease records the stake from before the top-up when a
+// proposal is in voting on the staking reward, so the added stake cannot
+// weigh on it while the stake already there keeps counting.
+func (h stakingRewardHooks) AfterStakingRewardIncrease(ctx sdk.Context, rewardId, address string, amountAdded, newTotal math.Int, _ string) error {
+	h.k.afterSourceTopUp(ctx, types.StakingRewardSource(rewardId), address, amountAdded, newTotal)
 	return nil
 }
 
@@ -71,11 +71,11 @@ func (h denomRewardHooks) AfterDenomRewardJoin(ctx sdk.Context, stakingDenom, ad
 	return nil
 }
 
-// AfterDenomRewardIncrease moves the join height to the top-up's block, as a
-// new join, so stake added during a vote cannot weigh on proposals already
-// open.
-func (h denomRewardHooks) AfterDenomRewardIncrease(ctx sdk.Context, stakingDenom, address string, _, _ math.Int) error {
-	h.k.afterSourceJoin(ctx, types.DenomRewardSource(stakingDenom), address)
+// AfterDenomRewardIncrease records the stake from before the top-up when a
+// proposal is in voting on the Denom Reward, so the added stake cannot weigh
+// on it while the stake already there keeps counting.
+func (h denomRewardHooks) AfterDenomRewardIncrease(ctx sdk.Context, stakingDenom, address string, amountAdded, newTotal math.Int) error {
+	h.k.afterSourceTopUp(ctx, types.DenomRewardSource(stakingDenom), address, amountAdded, newTotal)
 	return nil
 }
 
@@ -86,23 +86,68 @@ func (h denomRewardHooks) AfterDenomRewardExit(ctx sdk.Context, stakingDenom, ad
 	return nil
 }
 
-// afterSourceJoin writes the join height, after a join or a top-up, when a DAO
-// or an open proposal pins the source; stake joining an unused source needs no
-// record. A ballot already cast keeps its weight until the voter votes again. The After*
-// hooks abort the x/rewards transaction on error, so this never fails: an
-// address x/rewards accepted but this module can't parse is skipped.
+// afterSourceJoin writes the join height when a DAO or an open proposal pins
+// the source, or when the address still has top-up records on it: stake
+// joining an unused source needs no record, but a re-join must hide those
+// older records from every proposal submitted up to the re-join. A ballot
+// already cast keeps its weight until the voter votes again. The After* hooks
+// abort the x/rewards transaction on error, so this never fails: an address
+// x/rewards accepted but this module can't parse is skipped.
 func (k Keeper) afterSourceJoin(ctx sdk.Context, source []byte, address string) {
-	if k.GetSourcePins(ctx, source) == 0 {
-		return
-	}
-
 	addr, err := sdk.AccAddressFromBech32(address)
 	if err != nil {
 		k.Logger().Error("dao join hook: invalid address", "address", address, "error", err)
 		return
 	}
 
+	// checked before the pins: a source no DAO uses anymore can still hold
+	// the address's records from an earlier stay
+	if !k.hasTopUpRecord(ctx, source, addr) && k.GetSourcePins(ctx, source) == 0 {
+		return
+	}
+
 	k.setJoinRecord(ctx, source, addr, ctx.BlockHeight())
+}
+
+// afterSourceTopUp records the stake the address had before the top-up, at
+// the current height, when a proposal is in voting on the source and the
+// address has no record yet at or after the newest open submit height (that
+// record already holds the stake from before every later top-up for each
+// proposal that reads it). The join record is left alone: the stake already
+// there keeps counting. A fixed number of seeks, never an error or a panic:
+// that would abort the x/rewards transaction.
+//
+// Inputs x/rewards never sends fail closed, because a top-up without a record
+// counts in full on the open proposals: a non-standard spelling of the address
+// is recorded for the decoded account, and a missing, zero or negative amount
+// before the top-up is recorded as 0. Only an unparsable address is skipped.
+func (k Keeper) afterSourceTopUp(ctx sdk.Context, source []byte, address string, amountAdded, newTotal math.Int) {
+	newest, open := k.newestOpenHeight(ctx, source)
+	if !open {
+		return
+	}
+
+	addr, err := sdk.AccAddressFromBech32(address)
+	if err != nil {
+		k.Logger().Error("dao top-up hook: invalid address", "address", address, "error", err)
+		return
+	}
+
+	if last, found := k.lastTopUp(ctx, source, addr); found && last.height >= newest {
+		return
+	}
+
+	before := math.ZeroInt()
+	if !amountAdded.IsNil() && !newTotal.IsNil() {
+		before = newTotal.Sub(amountAdded)
+	}
+
+	if !before.IsPositive() {
+		k.Logger().Error("dao top-up hook: no positive stake before the top-up, recorded as 0", "address", address, "source", string(source), "amount_added", amountAdded, "new_total", newTotal)
+		before = math.ZeroInt()
+	}
+
+	k.setTopUpRecord(ctx, source, addr, ctx.BlockHeight(), before)
 }
 
 // afterSourceExit deletes the join record, if any, and removes the exited

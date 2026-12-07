@@ -29,6 +29,7 @@ func InitGenesis(ctx sdk.Context, k *keeper.Keeper, genState types.GenesisState)
 	k.SetAllJoinRecords(ctx, genState.JoinRecords)
 	k.SetAllPins(ctx, genState.Pins)
 	k.SetAllMemberRecords(ctx, genState.MemberRecords)
+	k.SetAllTopUpRecords(ctx, genState.TopUpRecords)
 
 	// I1: x/bank imports first, so the escrow balance is known here
 	if err := k.CheckDepositEscrow(ctx); err != nil {
@@ -50,6 +51,7 @@ func ExportGenesis(ctx sdk.Context, k *keeper.Keeper) *types.GenesisState {
 	genesis.JoinRecords = k.GetAllJoinRecords(ctx)
 	genesis.Pins = k.GetAllPins(ctx)
 	genesis.MemberRecords = k.GetAllMemberRecords(ctx)
+	genesis.TopUpRecords = k.GetAllTopUpRecords(ctx)
 
 	return genesis
 }
