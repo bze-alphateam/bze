@@ -1,6 +1,7 @@
 package types_test
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -200,6 +201,37 @@ func TestGenesisState_Validate(t *testing.T) {
 		{desc: "join record with a negative height", mutate: func(gs *types.GenesisState) {
 			gs.JoinRecords = []types.JoinRecord{{Source: "sr/1", Address: member, Height: -1}}
 		}, wantErr: "negative height"},
+		{desc: "top-up records, one with amount 0", mutate: func(gs *types.GenesisState) {
+			gs.TopUpRecords = []types.TopUpRecord{
+				{Source: "sr/8", Address: member, Height: 5, Amount: math.NewInt(30)},
+				{Source: "sr/8", Address: member, Height: 6, Amount: math.ZeroInt()},
+				{Source: "dr/ubze", Address: member, Height: 5, Amount: math.NewInt(1)},
+			}
+		}},
+		{desc: "duplicate top-up record", mutate: func(gs *types.GenesisState) {
+			gs.TopUpRecords = []types.TopUpRecord{
+				{Source: "sr/1", Address: member, Height: 5, Amount: math.NewInt(30)},
+				{Source: "sr/1", Address: member, Height: 5, Amount: math.NewInt(40)},
+			}
+		}, wantErr: "duplicate top-up record of " + member + " on sr/1 at height 5"},
+		{desc: "top-up record with an invalid source", mutate: func(gs *types.GenesisState) {
+			gs.TopUpRecords = []types.TopUpRecord{{Source: "xx/1", Address: member, Height: 5, Amount: math.NewInt(1)}}
+		}, wantErr: `invalid source "xx/1"`},
+		{desc: "top-up record with an invalid address", mutate: func(gs *types.GenesisState) {
+			gs.TopUpRecords = []types.TopUpRecord{{Source: "sr/1", Address: "bad", Height: 5, Amount: math.NewInt(1)}}
+		}, wantErr: "invalid address"},
+		{desc: "top-up record with a non-standard address", mutate: func(gs *types.GenesisState) {
+			gs.TopUpRecords = []types.TopUpRecord{{Source: "sr/1", Address: strings.ToUpper(member), Height: 5, Amount: math.NewInt(1)}}
+		}, wantErr: "not in its standard form"},
+		{desc: "top-up record with a negative height", mutate: func(gs *types.GenesisState) {
+			gs.TopUpRecords = []types.TopUpRecord{{Source: "sr/1", Address: member, Height: -1, Amount: math.NewInt(1)}}
+		}, wantErr: "negative height"},
+		{desc: "top-up record with a negative amount", mutate: func(gs *types.GenesisState) {
+			gs.TopUpRecords = []types.TopUpRecord{{Source: "sr/1", Address: member, Height: 5, Amount: math.NewInt(-1)}}
+		}, wantErr: "missing or negative amount"},
+		{desc: "top-up record without an amount", mutate: func(gs *types.GenesisState) {
+			gs.TopUpRecords = []types.TopUpRecord{{Source: "sr/1", Address: member, Height: 5}}
+		}, wantErr: "missing or negative amount"},
 		{desc: "dao lists itself as a member", mutate: func(gs *types.GenesisState) {
 			gs.Daos[0].Members = append(gs.Daos[0].Members, gs.Daos[0].Address)
 		}, wantErr: "the dao is a member of itself"},

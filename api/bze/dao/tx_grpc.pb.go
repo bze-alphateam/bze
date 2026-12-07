@@ -30,6 +30,7 @@ const (
 	Msg_CancelProposal_FullMethodName          = "/bze.dao.Msg/CancelProposal"
 	Msg_SettleProposal_FullMethodName          = "/bze.dao.Msg/SettleProposal"
 	Msg_CleanupProposal_FullMethodName         = "/bze.dao.Msg/CleanupProposal"
+	Msg_CleanupTopUpRecords_FullMethodName     = "/bze.dao.Msg/CleanupTopUpRecords"
 	Msg_UpdateDaoConfig_FullMethodName         = "/bze.dao.Msg/UpdateDaoConfig"
 	Msg_UpdateMetadata_FullMethodName          = "/bze.dao.Msg/UpdateMetadata"
 	Msg_UpdateElectorate_FullMethodName        = "/bze.dao.Msg/UpdateElectorate"
@@ -74,6 +75,9 @@ type MsgClient interface {
 	// CleanupProposal deletes a finished proposal's ballots in batches and, once
 	// none remain, the proposal itself. Anyone can send it.
 	CleanupProposal(ctx context.Context, in *MsgCleanupProposal, opts ...grpc.CallOption) (*MsgCleanupProposalResponse, error)
+	// CleanupTopUpRecords deletes, in batches, the top-up records of one source
+	// and address that no proposal in voting reads anymore. Anyone can send it.
+	CleanupTopUpRecords(ctx context.Context, in *MsgCleanupTopUpRecords, opts ...grpc.CallOption) (*MsgCleanupTopUpRecordsResponse, error)
 	// UpdateDaoConfig replaces a DAO's whole config. Only the DAO account signs
 	// it, through a passed proposal or its admin's MsgAdminExecute. Open
 	// proposals keep the config they pinned.
@@ -197,6 +201,15 @@ func (c *msgClient) CleanupProposal(ctx context.Context, in *MsgCleanupProposal,
 	return out, nil
 }
 
+func (c *msgClient) CleanupTopUpRecords(ctx context.Context, in *MsgCleanupTopUpRecords, opts ...grpc.CallOption) (*MsgCleanupTopUpRecordsResponse, error) {
+	out := new(MsgCleanupTopUpRecordsResponse)
+	err := c.cc.Invoke(ctx, Msg_CleanupTopUpRecords_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *msgClient) UpdateDaoConfig(ctx context.Context, in *MsgUpdateDaoConfig, opts ...grpc.CallOption) (*MsgUpdateDaoConfigResponse, error) {
 	out := new(MsgUpdateDaoConfigResponse)
 	err := c.cc.Invoke(ctx, Msg_UpdateDaoConfig_FullMethodName, in, out, opts...)
@@ -271,6 +284,9 @@ type MsgServer interface {
 	// CleanupProposal deletes a finished proposal's ballots in batches and, once
 	// none remain, the proposal itself. Anyone can send it.
 	CleanupProposal(context.Context, *MsgCleanupProposal) (*MsgCleanupProposalResponse, error)
+	// CleanupTopUpRecords deletes, in batches, the top-up records of one source
+	// and address that no proposal in voting reads anymore. Anyone can send it.
+	CleanupTopUpRecords(context.Context, *MsgCleanupTopUpRecords) (*MsgCleanupTopUpRecordsResponse, error)
 	// UpdateDaoConfig replaces a DAO's whole config. Only the DAO account signs
 	// it, through a passed proposal or its admin's MsgAdminExecute. Open
 	// proposals keep the config they pinned.
@@ -324,6 +340,9 @@ func (UnimplementedMsgServer) SettleProposal(context.Context, *MsgSettleProposal
 }
 func (UnimplementedMsgServer) CleanupProposal(context.Context, *MsgCleanupProposal) (*MsgCleanupProposalResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CleanupProposal not implemented")
+}
+func (UnimplementedMsgServer) CleanupTopUpRecords(context.Context, *MsgCleanupTopUpRecords) (*MsgCleanupTopUpRecordsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CleanupTopUpRecords not implemented")
 }
 func (UnimplementedMsgServer) UpdateDaoConfig(context.Context, *MsgUpdateDaoConfig) (*MsgUpdateDaoConfigResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method UpdateDaoConfig not implemented")
@@ -548,6 +567,24 @@ func _Msg_CleanupProposal_Handler(srv interface{}, ctx context.Context, dec func
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Msg_CleanupTopUpRecords_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MsgCleanupTopUpRecords)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MsgServer).CleanupTopUpRecords(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Msg_CleanupTopUpRecords_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MsgServer).CleanupTopUpRecords(ctx, req.(*MsgCleanupTopUpRecords))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _Msg_UpdateDaoConfig_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(MsgUpdateDaoConfig)
 	if err := dec(in); err != nil {
@@ -670,6 +707,10 @@ var Msg_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CleanupProposal",
 			Handler:    _Msg_CleanupProposal_Handler,
+		},
+		{
+			MethodName: "CleanupTopUpRecords",
+			Handler:    _Msg_CleanupTopUpRecords_Handler,
 		},
 		{
 			MethodName: "UpdateDaoConfig",

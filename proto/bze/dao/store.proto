@@ -140,8 +140,9 @@ message Proposal {
   repeated google.protobuf.Any msgs = 6 [(cosmos_proto.accepts_interface) = "cosmos.base.v1beta1.Msg"];
   bool expedited = 7;
   ProposalStatus status = 8;
-  // submit_height is the join-eligibility reference: stake joined at or after
-  // it does not count.
+  // submit_height is the eligibility reference: stake joined at or after it
+  // does not count, and a top-up at or after it counts only the amount staked
+  // before the first such top-up (its TopUpRecord).
   int64 submit_height = 9;
   // submit_time and voting_end are block times in unix seconds.
   int64 submit_time = 10;
@@ -199,4 +200,18 @@ message MemberRecord {
   uint64 dao_id = 1;
   string address = 2;
   int64 height = 3;
+}
+
+// TopUpRecord is the amount an address had staked in an electorate source
+// right before a top-up made while a proposal on the source was in voting. A
+// proposal submitted at or before the record's height counts at most this
+// amount of the source for the address.
+message TopUpRecord {
+  // source is sr/{reward_id} or dr/{staking_denom}.
+  string source = 1;
+  string address = 2;
+  // height is the block height of the top-up.
+  int64 height = 3;
+  // amount is the stake before the top-up.
+  string amount = 4 [(cosmos_proto.scalar) = "cosmos.Int", (gogoproto.customtype) = "cosmossdk.io/math.Int", (gogoproto.nullable) = false];
 }

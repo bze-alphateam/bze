@@ -19,6 +19,7 @@ func RegisterInterfaces(registry cdctypes.InterfaceRegistry) {
 		&MsgCancelProposal{},
 		&MsgSettleProposal{},
 		&MsgCleanupProposal{},
+		&MsgCleanupTopUpRecords{},
 		&MsgUpdateDaoConfig{},
 		&MsgUpdateMetadata{},
 		&MsgUpdateElectorate{},

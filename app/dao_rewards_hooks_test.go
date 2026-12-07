@@ -116,10 +116,21 @@ func submitAndVote(t *testing.T, bApp *app.App, ctx sdk.Context, proposer sdk.Ac
 	return proposalId
 }
 
+// requireTopUpRecord checks that the staker's only top-up record on the
+// source is at height with amount, through the TopUpRecords query.
+func requireTopUpRecord(t *testing.T, bApp *app.App, ctx sdk.Context, source string, staker sdk.AccAddress, height, amount int64) {
+	t.Helper()
+
+	res, err := bApp.DaoKeeper.TopUpRecords(ctx, &daotypes.QueryTopUpRecordsRequest{Source: source, Address: staker.String()})
+	require.NoError(t, err)
+	require.Equal(t, []daotypes.TopUpRecord{{Source: source, Address: staker.String(), Height: height, Amount: math.NewInt(amount)}}, res.Records)
+}
+
 // The staking reward hooks through the real x/rewards messages: a join writes
-// the join record, a second join (a top-up) moves it to its block so the
-// added stake cannot weigh on the open proposal, a later proposal counts the
-// whole stake, and the exit takes it out of both ballots.
+// the join record; a second join (a top-up) during the vote leaves it and
+// records the stake from before the top-up, so the added stake cannot weigh on
+// the open proposal while the stake already there still votes; a later
+// proposal counts the whole stake, and the exit takes it out of both ballots.
 func TestDaoStakingRewardHooks_JoinTopUpExit(t *testing.T) {
 	staker := sdk.AccAddress("dao_staker__________")
 	bApp, ctx := newStakeDaoApp(t, staker)
@@ -141,11 +152,13 @@ func TestDaoStakingRewardHooks_JoinTopUpExit(t *testing.T) {
 	_, err = runAsTx(bApp, ctx, rewardstypes.NewMsgJoinStaking(staker.String(), "1", "600"))
 	require.NoError(t, err)
 	record, _ = bApp.DaoKeeper.GetJoinRecord(ctx, source, staker)
-	require.Equal(t, int64(5), record.Height)
+	require.Equal(t, int64(3), record.Height)
+	requireTopUpRecord(t, bApp, ctx, "sr/1", staker, 5, 400)
 	_, err = runAsTx(bApp, ctx, daotypes.NewMsgVote(staker.String(), open, daotypes.VoteOption_NO))
-	require.ErrorIs(t, err, daotypes.ErrNoVotingPower)
+	require.NoError(t, err)
 	proposal, _ = bApp.DaoKeeper.GetProposal(ctx, open)
-	require.Equal(t, math.NewInt(400), proposal.Yes)
+	require.True(t, proposal.Yes.IsZero())
+	require.Equal(t, math.NewInt(400), proposal.No)
 
 	ctx = ctx.WithBlockHeight(6)
 	later := submitAndVote(t, bApp, ctx, staker)
@@ -163,7 +176,9 @@ func TestDaoStakingRewardHooks_JoinTopUpExit(t *testing.T) {
 	}
 }
 
-// The same top-up rule for a Denom Reward, through MsgJoinDenomReward.
+// The same top-up rule for a Denom Reward, through MsgJoinDenomReward: the
+// join record stays, the stake from before the top-up is recorded and still
+// votes.
 func TestDaoDenomRewardHooks_TopUp(t *testing.T) {
 	staker := sdk.AccAddress("dao_staker__________")
 	bApp, ctx := newStakeDaoApp(t, staker)
@@ -181,9 +196,16 @@ func TestDaoDenomRewardHooks_TopUp(t *testing.T) {
 	require.NoError(t, err)
 	record, found := bApp.DaoKeeper.GetJoinRecord(ctx, source, staker)
 	require.True(t, found)
-	require.Equal(t, int64(5), record.Height)
+	require.Equal(t, int64(3), record.Height)
+	requireTopUpRecord(t, bApp, ctx, "dr/ubze", staker, 5, 400)
 	_, err = runAsTx(bApp, ctx, daotypes.NewMsgVote(staker.String(), open, daotypes.VoteOption_NO))
-	require.ErrorIs(t, err, daotypes.ErrNoVotingPower)
+	require.NoError(t, err)
 	proposal, _ := bApp.DaoKeeper.GetProposal(ctx, open)
-	require.Equal(t, math.NewInt(400), proposal.Yes)
+	require.True(t, proposal.Yes.IsZero())
+	require.Equal(t, math.NewInt(400), proposal.No)
+
+	ctx = ctx.WithBlockHeight(6)
+	later := submitAndVote(t, bApp, ctx, staker)
+	proposal, _ = bApp.DaoKeeper.GetProposal(ctx, later)
+	require.Equal(t, math.NewInt(1_000), proposal.Yes)
 }

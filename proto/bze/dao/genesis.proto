@@ -41,6 +41,10 @@ message GenesisState {
   // admin_change_count is the last admin change sequence handed out; every
   // DAO's admin_seq and pending_admin_seq is at most it.
   uint64 admin_change_count = 11;
+  // top_up_records are the stake amounts before top-ups made while a proposal
+  // was in voting. The open-proposal index per source is rebuilt from the
+  // proposals on import, not exported.
+  repeated TopUpRecord top_up_records = 12 [(gogoproto.nullable) = false];
 }
 
 // VoteIndexEntry says the address's ballot on the proposal counts a share of

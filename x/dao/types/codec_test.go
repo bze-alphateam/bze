@@ -101,6 +101,15 @@ func TestRegisterInterfaces_RegistersMsgCleanupProposal(t *testing.T) {
 	require.IsType(t, &types.MsgCleanupProposal{}, msg)
 }
 
+func TestRegisterInterfaces_RegistersMsgCleanupTopUpRecords(t *testing.T) {
+	registry := codectypes.NewInterfaceRegistry()
+	types.RegisterInterfaces(registry)
+
+	msg, err := registry.Resolve("/bze.dao.MsgCleanupTopUpRecords")
+	require.NoError(t, err)
+	require.IsType(t, &types.MsgCleanupTopUpRecords{}, msg)
+}
+
 func TestRegisterInterfaces_RegistersMsgUpdateDaoConfig(t *testing.T) {
 	registry := codectypes.NewInterfaceRegistry()
 	types.RegisterInterfaces(registry)

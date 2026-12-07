@@ -54,6 +54,14 @@ service Query {
   rpc JoinRecord (QueryJoinRecordRequest) returns (QueryJoinRecordResponse) {
     option (google.api.http).get = "/bze/dao/join_record";
   }
+
+  // TopUpRecords lists the top-up records of a source, by address and height,
+  // optionally of one address only. The source is in the query string: it
+  // contains a slash.
+  rpc TopUpRecords (QueryTopUpRecordsRequest) returns (QueryTopUpRecordsResponse) {
+    option (google.api.http).get = "/bze/dao/top_up_records";
+  }
+
   // Daos lists every DAO, by id.
   rpc Daos (QueryDaosRequest) returns (QueryDaosResponse) {
     option (google.api.http).get = "/bze/dao/daos";
@@ -201,6 +209,21 @@ message QueryJoinRecordRequest {
 // QueryJoinRecordResponse is response type for the Query/JoinRecord RPC method.
 message QueryJoinRecordResponse {
   int64 height = 1 [(amino.dont_omitempty) = true];
+}
+
+// QueryTopUpRecordsRequest is request type for the Query/TopUpRecords RPC method.
+message QueryTopUpRecordsRequest {
+  // source is sr/{reward_id} or dr/{staking_denom}.
+  string source = 1;
+  // address keeps only this address's records; empty lists every address.
+  string address = 2 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  cosmos.base.query.v1beta1.PageRequest pagination = 3;
+}
+
+// QueryTopUpRecordsResponse is response type for the Query/TopUpRecords RPC method.
+message QueryTopUpRecordsResponse {
+  repeated TopUpRecord records = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
 }
 
 // QueryDaosRequest is request type for the Query/Daos RPC method.

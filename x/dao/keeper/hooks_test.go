@@ -28,9 +28,9 @@ func (suite *IntegrationTestSuite) TestStakingRewardHooks_RemovalVeto() {
 }
 
 // Join records for a staking reward: a join while a DAO uses the source is
-// recorded at the block height, a top-up moves it to its own block, an exit
-// deletes it. A join
-// to a source nobody uses is not recorded.
+// recorded at the block height, a top-up leaves it where it is (and, with no
+// proposal in voting, writes no top-up record), an exit deletes it. A join to
+// a source nobody uses is not recorded.
 func (suite *IntegrationTestSuite) TestStakingRewardHooks_JoinRecordLifecycle() {
 	suite.stubRewards(defaultRewardsState())
 	suite.expectCreation(1)
@@ -49,7 +49,8 @@ func (suite *IntegrationTestSuite) TestStakingRewardHooks_JoinRecordLifecycle() 
 	suite.ctx = suite.ctx.WithBlockHeight(9)
 	suite.Require().NoError(hooks.AfterStakingRewardIncrease(suite.ctx, "1", memberA.String(), math.NewInt(5), math.NewInt(15), stakeDenom))
 	record, _ = suite.k.GetJoinRecord(suite.ctx, source, memberA)
-	suite.Require().Equal(int64(9), record.Height)
+	suite.Require().Equal(int64(7), record.Height)
+	suite.Require().Empty(suite.topUpRecords("sr/1", memberA))
 
 	suite.Require().NoError(hooks.AfterStakingRewardExit(suite.ctx, "1", memberA.String(), math.NewInt(15), stakeDenom))
 	_, found = suite.k.GetJoinRecord(suite.ctx, source, memberA)
@@ -84,7 +85,8 @@ func (suite *IntegrationTestSuite) TestDenomRewardHooks_JoinRecordLifecycle() {
 	suite.ctx = suite.ctx.WithBlockHeight(9)
 	suite.Require().NoError(hooks.AfterDenomRewardIncrease(suite.ctx, stakeDenom, memberB.String(), math.NewInt(5), math.NewInt(15)))
 	record, _ = suite.k.GetJoinRecord(suite.ctx, source, memberB)
-	suite.Require().Equal(int64(9), record.Height)
+	suite.Require().Equal(int64(7), record.Height)
+	suite.Require().Empty(suite.topUpRecords("dr/ubze", memberB))
 
 	suite.Require().NoError(hooks.AfterDenomRewardExit(suite.ctx, stakeDenom, memberB.String(), math.NewInt(15)))
 	_, found = suite.k.GetJoinRecord(suite.ctx, source, memberB)
