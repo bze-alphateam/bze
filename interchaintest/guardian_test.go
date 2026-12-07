@@ -35,6 +35,8 @@ const (
 	gdnSwapURL   = "/bze.tradebin.MsgMultiSwap"
 	gdnResetURL  = "/cosmos.circuit.v1.MsgResetCircuitBreaker"
 	gdnCircuitRe = "circuit breaker disables execution of this message: " + gdnSwapURL
+	// x/circuit's ante decorator refuses a disabled top-level message at CheckTx
+	gdnAnteRefusal = "tx type not allowed"
 
 	gdnCodespace       = "guardian"
 	gdnUnauthorizedErr = 1101
@@ -43,7 +45,8 @@ const (
 
 // TestGuardian proves the guardian's emergency switches through the real
 // binary. Message circuit breaker: the guardian disables MsgMultiSwap, a
-// user's swap is refused and so is a passed governance proposal carrying it,
+// user's swap is refused at CheckTx without paying a fee, and a passed
+// governance proposal carrying it fails in the message router,
 // while the other tradebin messages still work; a stranger cannot disable
 // anything, the guardian cannot disable governance, circuit or guardian
 // messages, and a governance proposal with x/circuit's MsgResetCircuitBreaker
@@ -132,8 +135,9 @@ func (s *guardianSuite) disableSwap(t *testing.T) {
 	require.Equal(t, []string{gdnSwapURL}, s.disabledList(t))
 }
 
-// 3. The trader's swap is included and fails in the message router: the pool
-// and the trader's balances are unchanged but for the tx fee.
+// 3. The trader's swap is refused by the ante handler at CheckTx: it never
+// reaches a block, so the trader pays no fee, and the pool and the trader's
+// balances are unchanged.
 func (s *guardianSuite) swapRefused(t *testing.T) {
 	pool := s.poolState(t)
 	ubze, usd := s.balance(t, s.trader, chain.Denom), s.balance(t, s.trader, s.usd)
@@ -141,15 +145,15 @@ func (s *guardianSuite) swapRefused(t *testing.T) {
 	res, err := helpers.ExecMsgs(s.ctx, s.bze, s.trader, []helpers.TxOption{helpers.WithGas(gdnGas)}, s.swapMsg())
 	reason, err := helpers.RejectionReason(res, err)
 	require.NoError(t, err)
-	require.Contains(t, reason, gdnCircuitRe)
-	require.Empty(t, helpers.TxEvents(res, "bze.tradebin.SwapEvent"), "no swap ran")
+	require.Contains(t, reason, gdnAnteRefusal)
+	require.Zero(t, res.Height, "refused at CheckTx, not included in a block")
+	require.NotEmpty(t, res.TxHash)
 
+	require.NoError(t, testutil.WaitForBlocks(s.ctx, 2, s.bze))
+	_, err = helpers.Query[map[string]any](s.ctx, s.bze, "tx", res.TxHash)
+	require.Error(t, err, "the tx is not in any block")
 	require.Equal(t, pool, s.poolState(t), "the pool did not move")
-	fee := sdkmath.ZeroInt()
-	if res.Height > 0 {
-		fee = s.txFee(t, res)
-	}
-	require.Equal(t, ubze.Sub(fee), s.balance(t, s.trader, chain.Denom), "the trader only paid the fee")
+	require.Equal(t, ubze, s.balance(t, s.trader, chain.Denom), "the trader paid no fee")
 	require.Equal(t, usd, s.balance(t, s.trader, s.usd), "the trader kept the usd")
 }
 

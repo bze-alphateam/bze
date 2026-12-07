@@ -2,6 +2,7 @@ package app
 
 import (
 	errorsmod "cosmossdk.io/errors"
+	circuitante "cosmossdk.io/x/circuit/ante"
 	customAnte "github.com/bze-alphateam/bze/x/txfeecollector/ante"
 	"github.com/bze-alphateam/bze/x/txfeecollector/keeper"
 	"github.com/bze-alphateam/bze/x/txfeecollector/types"
@@ -14,6 +15,9 @@ type AnteHandlerOptions struct {
 	TradeKeeper       types.TradeKeeper
 	BankKeeper        types.BankKeeper
 	TxCollectorKeeper *keeper.Keeper
+	// CircuitKeeper is x/circuit's keeper: the ante handler refuses a tx with a
+	// disabled message type before any fee is charged.
+	CircuitKeeper circuitante.CircuitBreaker
 }
 
 // NewAnteHandler returns an AnteHandler that checks and increments sequence
@@ -32,10 +36,18 @@ func NewAnteHandler(options ante.HandlerOptions, customOptions AnteHandlerOption
 		return nil, errorsmod.Wrap(sdkerrors.ErrLogic, "sign mode handler is required for ante builder")
 	}
 
+	if customOptions.CircuitKeeper == nil {
+		return nil, errorsmod.Wrap(sdkerrors.ErrLogic, "circuit keeper is required for ante builder")
+	}
+
 	anteDecorators := []sdk.AnteDecorator{
 		ante.NewSetUpContextDecorator(), // outermost AnteDecorator. SetUpContext must be called first
 		ante.NewExtensionOptionsDecorator(options.ExtensionOptionChecker),
 		ante.NewValidateBasicDecorator(),
+		// refuses a disabled message type at CheckTx, before the fee is deducted;
+		// messages nested in authz MsgExec, gov or DAO proposals are refused by
+		// the message router, which checks the same disable list
+		circuitante.NewCircuitBreakerDecorator(customOptions.CircuitKeeper),
 		customAnte.NewValidateTxFeeDenomsDecorator(customOptions.TradeKeeper),
 		ante.NewTxTimeoutHeightDecorator(),
 		ante.NewValidateMemoDecorator(options.AccountKeeper),

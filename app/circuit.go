@@ -45,7 +45,9 @@ func (r msgRouter) IsRegistered(msgTypeURL string) bool {
 // returns a baseapp option that sets the keeper as the router's circuit
 // breaker, so the router refuses a disabled type whether the message comes in
 // a tx or is executed by another module (x/gov, x/authz, x/dao), since all of
-// them dispatch through the app's router.
+// them dispatch through the app's router. The ante handler checks the same
+// list for a tx's top-level messages, so a disabled one is refused at CheckTx
+// and its sender pays no fee.
 func (app *App) wireGuardianCircuit() {
 	app.GuardianKeeper.SetCircuitKeeper(circuitDisableList{keeper: &app.CircuitBreakerKeeper})
 	app.GuardianKeeper.SetMsgRouter(msgRouter{router: app.MsgServiceRouter()})

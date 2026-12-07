@@ -315,6 +315,7 @@ func New(
 		TradeKeeper:       app.TradebinKeeper,
 		BankKeeper:        app.txfeecollectorBankKeeper,
 		TxCollectorKeeper: app.TxfeecollectorKeeper,
+		CircuitKeeper:     &app.CircuitBreakerKeeper,
 	}
 
 	anteHandler, err := NewAnteHandler(anteOptions, customAnte)
