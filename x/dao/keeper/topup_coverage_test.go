@@ -753,12 +753,14 @@ func (suite *IntegrationTestSuite) TestTopUp_ZeroRecordLeavesOneShare() {
 
 // A DAO drops a source while a proposal that pinned it is in voting; a
 // top-up there is still recorded, and the proposal still counts the stake
-// from before it.
-// Catches: the open-proposal index following the DAO's current electorate
-// instead of the proposal's pinned one (setOpenSourceIndex or
-// removeOpenSourceIndex in store_open_source.go reading the DAO, or
-// UpdateElectorate touching the index): the top-up would find nothing in
-// voting and the proposal would count 150.
+// from before it. Once the proposal is closed, its entry on the dropped
+// source is gone: the cleanup deletes the record.
+// Catches: UpdateElectorate removing the proposal's index entries of the
+// dropped source (the top-up would find nothing in voting and the proposal
+// would count 150), and removeOpenSourceIndex (store_open_source.go) reading
+// the DAO's current electorate instead of the proposal's pinned one on close
+// (the dropped source's entry would stay, the cleanup would find a proposal
+// in voting at 10 and keep the record).
 func (suite *IntegrationTestSuite) TestTopUp_SourceDroppedWhileAProposalIsOpen() {
 	for _, src := range stakeSources {
 		suite.Run(src.name, func() {
@@ -782,6 +784,12 @@ func (suite *IntegrationTestSuite) TestTopUp_SourceDroppedWhileAProposalIsOpen()
 			suite.Require().NoError(suite.vote(memberA, id, types.VoteOption_YES))
 			suite.requireTally(id, 100, 0, 0)
 			suite.requireDenominator(id, 102)
+
+			suite.atBlock(13)
+			suite.Require().NoError(suite.cancel(memberB, id))
+			suite.Require().Zero(suite.k.GetSourcePins(suite.ctx, src.source))
+			suite.Require().Equal(&types.MsgCleanupTopUpRecordsResponse{Read: 1, Deleted: 1}, suite.cleanupTopUps(string(src.source), memberA, 0, 0))
+			suite.Require().Empty(suite.topUpRecords(string(src.source), memberA))
 		})
 	}
 }
@@ -938,5 +946,116 @@ func (suite *IntegrationTestSuite) TestTopUp_DaoOwnStakeLeftOutWithItsRecords() 
 	suite.Require().Len(power.Proposals, 3)
 	for _, proposal := range power.Proposals {
 		suite.Require().True(proposal.EligibleWeight.IsZero(), "proposal %d", proposal.ProposalId)
+	}
+}
+
+// The top-up hook's gas is the same with 1 and with 10 proposals in voting on
+// the source (one per block, so the index holds 10 heights).
+// Catches: newestOpenHeight (store_open_source.go) walking the source's
+// index entries forward to the last one instead of one reverse seek.
+func (suite *IntegrationTestSuite) TestTopUp_HookGasDoesNotGrowWithOpenProposals() {
+	for _, src := range stakeSources {
+		suite.Run(src.name, func() {
+			measure := func(proposals int) uint64 {
+				suite.SetupTest()
+				s := suite.createStakeDao()
+				stakeInBoth(s, memberB)
+				suite.atBlock(5)
+				src.join(suite, s, memberA, 100)
+				for i := 0; i < proposals; i++ {
+					suite.atBlock(int64(10 + i))
+					_, err := suite.submit(memberB, 1, false)
+					suite.Require().NoError(err)
+				}
+
+				suite.atBlock(100)
+				gas := suite.gasOf(func() { src.increase(suite, s, memberA, 1) })
+				suite.Require().Equal([]string{fmt.Sprintf("%s/%s/100/100", src.source, memberA)}, recordStrings(suite.topUpRecords(string(src.source), memberA)))
+
+				return gas
+			}
+
+			suite.Require().Equal(measure(1), measure(10), "top-up hook gas")
+		})
+	}
+}
+
+// A cleanup that evaluates the read rule reads only its batch: one proposal
+// in voting (submitted at 50, below every record), start_height at the last
+// two records and limit 2. Both are unread and deleted, and the gas is the
+// same over 3 records as over 60: finding each record's previous record is
+// one reverse seek.
+// Catches: lastTopUpBelow (store_topup.go) walking the pair's records from
+// the first one up instead of one reverse seek, which costs more over 60
+// records.
+func (suite *IntegrationTestSuite) TestCleanupTopUps_ReadRuleGasDoesNotGrowWithRecords() {
+	for _, src := range stakeSources {
+		suite.Run(src.name, func() {
+			measure := func(n int) uint64 {
+				suite.SetupTest()
+				s := suite.createStakeDao()
+				stakeInBoth(s, memberB)
+				suite.atBlock(5)
+				src.join(suite, s, memberA, 100)
+				suite.atBlock(50)
+				_, err := suite.submit(memberB, 1, false)
+				suite.Require().NoError(err)
+				suite.earlierTopUps(src, n)
+
+				suite.atBlock(300)
+				start := int64(100 + n - 2)
+				var res *types.MsgCleanupTopUpRecordsResponse
+				gas := suite.gasOf(func() { res = suite.cleanupTopUps(string(src.source), memberA, start, 2) })
+				suite.Require().Equal(&types.MsgCleanupTopUpRecordsResponse{Read: 2, Deleted: 2}, res)
+				suite.Require().Len(suite.topUpRecords(string(src.source), memberA), n-2)
+
+				return gas
+			}
+
+			suite.Require().Equal(measure(3), measure(60), "cleanup gas")
+		})
+	}
+}
+
+// Settling the only proposal on the source takes it out of the index: a
+// top-up then writes no record. Exported and imported, the settled proposal
+// gets no index entry back: a top-up after the import writes none either.
+// Catches: a settle that leaves the index entry (removeOpenSourceIndex
+// dropped from removeOpenMarker, which leaveVoting calls for a settle too):
+// the first top-up is recorded. And SetAllProposals (store_proposal.go)
+// calling setNewProposal, which writes the index, for a proposal that is no
+// longer in voting: the second top-up is recorded.
+func (suite *IntegrationTestSuite) TestTopUp_SettledProposalLeavesTheIndex() {
+	for _, src := range stakeSources {
+		suite.Run(src.name, func() {
+			suite.SetupTest()
+			s := suite.createStakeDao()
+			stakeInBoth(s, memberB)
+			suite.atBlock(5)
+			src.join(suite, s, memberA, 100)
+			suite.atBlock(10)
+			id, err := suite.submit(memberB, 1, false)
+			suite.Require().NoError(err)
+			suite.closeProposal(id, true)
+
+			suite.atBlock(11)
+			src.increase(suite, s, memberA, 10)
+			suite.Require().Empty(suite.topUpRecords(string(src.source), memberA))
+
+			exported := dao.ExportGenesis(suite.ctx, suite.k)
+			k, ctx := keepertest.DaoKeeper(suite.T(), keepertest.DaoCodec(), suite.router, suite.acc, suite.bank, suite.rewards, suite.trade)
+			dao.InitGenesis(ctx, &k, *exported)
+			suite.k = &k
+			suite.msgServer = keeper.NewMsgServerImpl(suite.k)
+			suite.ctx = ctx
+			proposal, found := suite.k.GetProposal(suite.ctx, id)
+			suite.Require().True(found)
+			suite.Require().Equal(types.ProposalStatus_REJECTED, proposal.Status)
+
+			suite.atBlock(12)
+			src.increase(suite, s, memberA, 10)
+			suite.Require().Empty(suite.topUpRecords(string(src.source), memberA))
+			suite.Require().Empty(suite.k.GetAllTopUpRecords(suite.ctx))
+		})
 	}
 }
