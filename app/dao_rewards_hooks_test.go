@@ -277,3 +277,54 @@ func TestDaoCleanupTopUpRecords_RealRewardsKeeper(t *testing.T) {
 		})
 	}
 }
+
+// A re-join through the real x/rewards keeper, after a full exit, on a
+// staking reward that no DAO and no proposal uses anymore while the staker
+// still has a top-up record on it: x/rewards fires the Join hook (a new
+// participant), not the Increase hook, and x/dao writes the join record, so
+// the old record can never weigh on a proposal submitted up to the re-join.
+// Catches: x/rewards firing AfterStakingRewardIncrease for a re-join after
+// an exit, or the top-up record check dropped from afterSourceJoin in
+// x/dao/keeper/hooks.go: either leaves no join record on the unused source.
+func TestDaoStakingRewardHooks_RejoinUnusedSourceWithTopUpRecords(t *testing.T) {
+	staker := sdk.AccAddress("dao_staker__________")
+	bApp, ctx := newStakeDaoApp(t, staker)
+	source := daotypes.StakingRewardSource("1")
+	dao, found := bApp.DaoKeeper.GetDao(ctx, 2)
+	require.True(t, found)
+
+	ctx = ctx.WithBlockHeight(3)
+	_, err := runAsTx(bApp, ctx, rewardstypes.NewMsgJoinStaking(staker.String(), "1", "400"))
+	require.NoError(t, err)
+	ctx = ctx.WithBlockHeight(4)
+	open := submitAndVote(t, bApp, ctx, staker)
+	ctx = ctx.WithBlockHeight(5)
+	_, err = runAsTx(bApp, ctx, rewardstypes.NewMsgJoinStaking(staker.String(), "1", "600"))
+	require.NoError(t, err)
+	requireTopUpRecord(t, bApp, ctx, "sr/1", staker, 5, 400)
+
+	// the DAO drops the staking reward (its address is the authority, as in
+	// an admin execution) and the proposal is cancelled: nothing uses sr/1
+	// anymore
+	_, err = runAsTx(bApp, ctx, daotypes.NewMsgUpdateElectorate(dao.Address, 2, &daotypes.StakeElectorate{DrDenom: "ubze"}))
+	require.NoError(t, err)
+	_, err = runAsTx(bApp, ctx, daotypes.NewMsgCancelProposal(staker.String(), open))
+	require.NoError(t, err)
+	require.Zero(t, bApp.DaoKeeper.GetSourcePins(ctx, source))
+
+	ctx = ctx.WithBlockHeight(6)
+	_, err = runAsTx(bApp, ctx, rewardstypes.NewMsgExitStaking(staker.String(), "1"))
+	require.NoError(t, err)
+	_, found = bApp.DaoKeeper.GetJoinRecord(ctx, source, staker)
+	require.False(t, found)
+	_, found = bApp.RewardsKeeper.GetStakingRewardParticipant(ctx, staker.String(), "1")
+	require.False(t, found, "the exit removes the participant")
+	requireTopUpRecord(t, bApp, ctx, "sr/1", staker, 5, 400)
+
+	ctx = ctx.WithBlockHeight(7)
+	_, err = runAsTx(bApp, ctx, rewardstypes.NewMsgJoinStaking(staker.String(), "1", "100"))
+	require.NoError(t, err)
+	record, found := bApp.DaoKeeper.GetJoinRecord(ctx, source, staker)
+	require.True(t, found, "the re-join is recorded while the staker has top-up records on the source")
+	require.Equal(t, int64(7), record.Height)
+}

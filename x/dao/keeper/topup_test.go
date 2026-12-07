@@ -13,8 +13,9 @@ import (
 )
 
 // proposalPower is the weight the VotingPower query reports for the address
-// on the proposal, the weight a vote would count now; zero when the query
-// does not list the proposal.
+// on the proposal, the weight a vote would count now. The query must list the
+// proposal: one it leaves out (not in voting, or a bug) fails the test rather
+// than reading as 0.
 func (suite *IntegrationTestSuite) proposalPower(addr sdk.AccAddress, proposalId uint64) math.Int {
 	proposal, found := suite.k.GetProposal(suite.ctx, proposalId)
 	suite.Require().True(found)
@@ -25,6 +26,8 @@ func (suite *IntegrationTestSuite) proposalPower(addr sdk.AccAddress, proposalId
 			return power.EligibleWeight
 		}
 	}
+
+	suite.Require().Failf("proposal not listed", "the VotingPower query of %s does not list proposal %d", addr, proposalId)
 
 	return math.ZeroInt()
 }
