@@ -498,3 +498,30 @@ func (suite *IntegrationTestSuite) TestTopUp_ClosingProposalsOutOfOrder() {
 		}
 	}
 }
+
+// An address the top-up hook cannot parse while a proposal is in voting on
+// the source: no panic, no error and no record.
+// Catches: the `return` after the parse error dropped from afterSourceTopUp
+// (hooks.go); the hook then looks up and writes a record for an empty
+// address. TestRewardHooks_InvalidAddressNeverFails has no proposal in
+// voting, so it returns before the address is parsed.
+func (suite *IntegrationTestSuite) TestTopUpHook_InvalidAddressWhileAProposalIsOpen() {
+	s := suite.createStakeDao()
+	stakeInBoth(s, memberB)
+	suite.atBlock(10)
+	_, err := suite.submit(memberB, 1, false)
+	suite.Require().NoError(err)
+
+	suite.atBlock(11)
+	suite.Require().NotPanics(func() {
+		suite.Require().NoError(suite.k.StakingRewardHooks().AfterStakingRewardIncrease(suite.ctx, "1", "bze1nope", math.NewInt(1), math.NewInt(2), stakeDenom))
+		suite.Require().NoError(suite.k.DenomRewardHooks().AfterDenomRewardIncrease(suite.ctx, stakeDenom, "bze1nope", math.NewInt(1), math.NewInt(2)))
+	})
+
+	suite.Require().Empty(suite.k.GetAllTopUpRecords(suite.ctx))
+	for _, source := range []string{"sr/1", "dr/" + stakeDenom} {
+		res, err := suite.k.TopUpRecords(suite.ctx, &types.QueryTopUpRecordsRequest{Source: source})
+		suite.Require().NoError(err)
+		suite.Require().Empty(res.Records)
+	}
+}
