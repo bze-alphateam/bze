@@ -86,6 +86,8 @@ func stakeIn(s stakes, src stakeSource, addr sdk.AccAddress) (int64, bool) {
 // join at or after it"), each tally is the model's ballots, and yes + no +
 // abstain stays within the pinned denominator. A cleanup is checked like any
 // other action, so it never changes a weight.
+// Each seed must reach the interesting cases: at least one top-up recorded
+// while a proposal was in voting and one cleanup that deleted a record.
 // Catches any mistake in the record, index or cleanup code that makes a
 // weight differ from the rule in some sequence, beyond the fixed scenarios.
 func (suite *IntegrationTestSuite) TestTopUp_RandomSequencesMatchTheModel() {
@@ -93,13 +95,16 @@ func (suite *IntegrationTestSuite) TestTopUp_RandomSequencesMatchTheModel() {
 	voters := []sdk.AccAddress{memberA, memberC, attackerAddr, memberB}
 	options := []types.VoteOption{types.VoteOption_YES, types.VoteOption_NO, types.VoteOption_ABSTAIN}
 
-	for _, seed := range []int64{1, 2, 3, 4} {
+	for _, seed := range []int64{1, 2, 3, 5} {
 		suite.Run(fmt.Sprintf("seed %d", seed), func() {
 			suite.SetupTest()
 			rng := rand.New(rand.NewSource(seed)) //nolint:gosec // a fixed seed: a reproducible sequence, not a secret
 			s := suite.createLiveStakeDao(1, []string{"1"}, stakeDenom)
 			suite.createLiveStakeDao(2, []string{"1"}, stakeDenom)
 			var open []*modelProposal
+			recordedTopUps, deletingCleanups := 0, 0
+			// how often each action ran, for the failure message
+			ran := map[string]int{}
 
 			openOf := func(daoId uint64) int {
 				count := 0
@@ -150,7 +155,7 @@ func (suite *IntegrationTestSuite) TestTopUp_RandomSequencesMatchTheModel() {
 			}
 
 			height := int64(10)
-			for step := 0; step < 80; step++ {
+			for step := 0; step < 100; step++ {
 				height++
 				suite.atBlock(height)
 				action := ""
@@ -160,7 +165,12 @@ func (suite *IntegrationTestSuite) TestTopUp_RandomSequencesMatchTheModel() {
 					src := stakeSources[rng.Intn(len(stakeSources))]
 					if _, ok := stakeIn(s, src, addr); ok {
 						action = "top-up"
+						before := len(suite.topUpRecords(string(src.source), addr))
 						src.increase(suite, s, addr, 1+rng.Int63n(50))
+						if len(suite.topUpRecords(string(src.source), addr)) > before {
+							suite.Require().NotEmpty(open, "a top-up with no proposal in voting wrote a record")
+							recordedTopUps++
+						}
 						break
 					}
 					action = "join"
@@ -256,13 +266,33 @@ func (suite *IntegrationTestSuite) TestTopUp_RandomSequencesMatchTheModel() {
 					}
 				case roll < 97: // cleanup
 					action = "cleanup"
+					// a pair holding records, when there is one: a cleanup of
+					// a pair without any proves nothing
+					type pair struct {
+						addr sdk.AccAddress
+						src  stakeSource
+					}
+					var withRecords []pair
+					for _, addr := range stakers {
+						for _, src := range stakeSources {
+							if len(suite.topUpRecords(string(src.source), addr)) > 0 {
+								withRecords = append(withRecords, pair{addr: addr, src: src})
+							}
+						}
+					}
 					addr := stakers[rng.Intn(len(stakers))]
 					src := stakeSources[rng.Intn(len(stakeSources))]
+					if len(withRecords) > 0 {
+						picked := withRecords[rng.Intn(len(withRecords))]
+						addr, src = picked.addr, picked.src
+					}
 					start := int64(0)
-					if rng.Intn(2) == 0 {
+					if rng.Intn(3) == 0 {
 						start = rng.Int63n(height + 1)
 					}
-					suite.cleanupTopUps(string(src.source), addr, start, uint64(rng.Intn(4)))
+					if res := suite.cleanupTopUps(string(src.source), addr, start, uint64(rng.Intn(4))); res.Deleted > 0 {
+						deletingCleanups++
+					}
 				default: // export and import
 					action = "export/import"
 					exported := dao.ExportGenesis(suite.ctx, suite.k)
@@ -276,7 +306,11 @@ func (suite *IntegrationTestSuite) TestTopUp_RandomSequencesMatchTheModel() {
 				}
 
 				check(step, action)
+				ran[action]++
 			}
+
+			suite.Require().Positive(recordedTopUps, "no top-up was recorded while a proposal was in voting; actions run: %v", ran)
+			suite.Require().Positive(deletingCleanups, "no cleanup deleted a record; actions run: %v", ran)
 		})
 	}
 }
