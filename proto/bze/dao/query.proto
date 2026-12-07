@@ -49,7 +49,8 @@ service Query {
     option (google.api.http).get = "/bze/dao/voting_power/{dao_id}/{address}";
   }
 
-  // JoinRecord returns the height an address joined a pinned source at. The
+  // JoinRecord returns the height an address joined a source at, recorded
+  // while the source was pinned or the address had top-up records on it. The
   // source is in the query string: it contains a slash.
   rpc JoinRecord (QueryJoinRecordRequest) returns (QueryJoinRecordResponse) {
     option (google.api.http).get = "/bze/dao/join_record";

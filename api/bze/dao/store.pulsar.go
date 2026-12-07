@@ -8307,8 +8307,8 @@ func (x *Ballot) GetShares() []*BallotShare {
 }
 
 // JoinRecord is the height an address joined an electorate source while the
-// source was pinned. Stake joined at or after a proposal's submit height does
-// not vote on it.
+// source was pinned, or while the address still had top-up records on it.
+// Stake joined at or after a proposal's submit height does not vote on it.
 type JoinRecord struct {
 	state         protoimpl.MessageState
 	sizeCache     protoimpl.SizeCache

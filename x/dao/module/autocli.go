@@ -72,7 +72,7 @@ func (am AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {
 					RpcMethod: "JoinRecord",
 					Use:       "join-record [source] [address]",
 					Short:     "Shows the height an address joined a pinned electorate source at",
-					Long: "source is sr/{reward_id} or dr/{staking_denom}. A join is recorded only while a DAO or a proposal in voting uses the source; " +
+					Long: "source is sr/{reward_id} or dr/{staking_denom}. A join is recorded only while a DAO or a proposal in voting uses the source, or while the address still has top-up records on it; " +
 						"stake joined at or after a proposal's submit height does not vote on it. Not found when no join is recorded.",
 					Example:        "bzed q dao join-record sr/3 bze1...",
 					PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "source"}, {ProtoField: "address"}},

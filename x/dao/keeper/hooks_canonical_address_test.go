@@ -73,6 +73,9 @@ func (suite *IntegrationTestSuite) TestJoinHook_NonStandardAddressStillRecordsJo
 	suite.atBlock(8)
 	s.joinSr("1", memberA, 31)
 	suite.Require().NoError(suite.k.StakingRewardHooks().AfterStakingRewardIncrease(suite.ctx, "1", upper, math.NewInt(1), math.NewInt(31), stakeDenom))
+	s.joinDr(stakeDenom, memberA, 21)
+	suite.Require().NoError(suite.k.DenomRewardHooks().AfterDenomRewardIncrease(suite.ctx, stakeDenom, upper, math.NewInt(1), math.NewInt(21)))
+	suite.Require().Equal([]types.TopUpRecord{{Source: "dr/" + stakeDenom, Address: memberA.String(), Height: 8, Amount: math.NewInt(20)}}, suite.topUpRecords("dr/"+stakeDenom, memberA))
 	suite.Require().NoError(suite.k.DenomRewardHooks().AfterDenomRewardJoin(suite.ctx, stakeDenom, upper, math.NewInt(1)))
 
 	srRecord, found := suite.k.GetJoinRecord(suite.ctx, srSource, memberA)

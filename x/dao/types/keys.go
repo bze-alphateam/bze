@@ -33,8 +33,8 @@ const (
 	// DaoProposalKeyPrefix indexes every proposal of a DAO: {dao_id}/{proposal_id}.
 	// An entry is deleted only when its proposal is cleaned up.
 	DaoProposalKeyPrefix = "prop/i/"
-	// JoinKeyPrefix holds the height an address joined a pinned source:
-	// {source}/{address} -> int64.
+	// JoinKeyPrefix holds the height an address joined a source that was
+	// pinned, or that it still had top-up records on: {source}/{address} -> int64.
 	JoinKeyPrefix = "join/"
 	// BallotKeyPrefix holds the ballots: {proposal_id}/{voter} -> Ballot.
 	BallotKeyPrefix = "ballot/"

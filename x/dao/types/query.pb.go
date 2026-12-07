@@ -1628,7 +1628,8 @@ type QueryClient interface {
 	// VotingPower returns an address's weight in a DAO now and on each of the
 	// DAO's proposals in voting.
 	VotingPower(ctx context.Context, in *QueryVotingPowerRequest, opts ...grpc.CallOption) (*QueryVotingPowerResponse, error)
-	// JoinRecord returns the height an address joined a pinned source at. The
+	// JoinRecord returns the height an address joined a source at, recorded
+	// while the source was pinned or the address had top-up records on it. The
 	// source is in the query string: it contains a slash.
 	JoinRecord(ctx context.Context, in *QueryJoinRecordRequest, opts ...grpc.CallOption) (*QueryJoinRecordResponse, error)
 	// TopUpRecords lists the top-up records of a source, by address and height,
@@ -1788,7 +1789,8 @@ type QueryServer interface {
 	// VotingPower returns an address's weight in a DAO now and on each of the
 	// DAO's proposals in voting.
 	VotingPower(context.Context, *QueryVotingPowerRequest) (*QueryVotingPowerResponse, error)
-	// JoinRecord returns the height an address joined a pinned source at. The
+	// JoinRecord returns the height an address joined a source at, recorded
+	// while the source was pinned or the address had top-up records on it. The
 	// source is in the query string: it contains a slash.
 	JoinRecord(context.Context, *QueryJoinRecordRequest) (*QueryJoinRecordResponse, error)
 	// TopUpRecords lists the top-up records of a source, by address and height,

@@ -359,33 +359,44 @@ func (suite *IntegrationTestSuite) TestTopUp_RecordAtJoinAndAtSubmitHeight() {
 	}
 }
 
-// Closing the newest open proposal, then topping up: the older proposal
-// already has a record at or after its submit height, so no second record is
-// written and its weight stays.
+// Closing the newest open proposal (cancelled, or settled after its voting
+// end), then topping up: the older proposal already has a record at or after
+// its submit height, so no second record is written and its weight stays.
 func (suite *IntegrationTestSuite) TestTopUp_NewestClosedThenTopUpWritesNothing() {
-	for _, src := range stakeSources {
-		suite.Run(src.name, func() {
-			suite.SetupTest()
-			s := suite.createStakeDao()
-			stakeInBoth(s, memberB)
-			suite.atBlock(5)
-			src.join(suite, s, memberA, 100)
-			suite.atBlock(10)
-			older, err := suite.submit(memberB, 1, false)
+	closers := map[string]func(id uint64){
+		"cancelled": func(id uint64) { suite.Require().NoError(suite.cancel(memberB, id)) },
+		"settled": func(id uint64) {
+			suite.endVoting(id, 0)
+			status, err := suite.settle(id)
 			suite.Require().NoError(err)
-			suite.atBlock(12)
-			newer, err := suite.submit(memberB, 1, false)
-			suite.Require().NoError(err)
-			suite.atBlock(13)
-			src.increase(suite, s, memberA, 50)
-			suite.atBlock(14)
-			suite.Require().NoError(suite.cancel(memberB, newer))
-			suite.atBlock(15)
-			src.increase(suite, s, memberA, 50)
+			suite.Require().Equal(types.ProposalStatus_REJECTED, status)
+		},
+	}
+	for _, closer := range []string{"cancelled", "settled"} {
+		for _, src := range stakeSources {
+			suite.Run(src.name+" "+closer, func() {
+				suite.SetupTest()
+				s := suite.createStakeDao()
+				stakeInBoth(s, memberB)
+				suite.atBlock(5)
+				src.join(suite, s, memberA, 100)
+				suite.atBlock(10)
+				older, err := suite.submit(memberB, 1, false)
+				suite.Require().NoError(err)
+				suite.atBlock(12)
+				newer, err := suite.submit(memberB, 1, false)
+				suite.Require().NoError(err)
+				suite.atBlock(13)
+				src.increase(suite, s, memberA, 50)
+				suite.atBlock(14)
+				closers[closer](newer)
+				suite.ctx = suite.ctx.WithBlockHeight(15)
+				src.increase(suite, s, memberA, 50)
 
-			suite.Require().Equal([]int64{13}, suite.topUpHeights(string(src.source), memberA))
-			suite.requirePower(memberA, older, 100)
-		})
+				suite.Require().Equal([]int64{13}, suite.topUpHeights(string(src.source), memberA))
+				suite.requirePower(memberA, older, 100)
+			})
+		}
 	}
 }
 
