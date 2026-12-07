@@ -38,7 +38,7 @@ const (
 // TestGuardianHaltChainRestart proves the skip-height path of the chain halt
 // runbook on a three-validator network. The guardian's MsgHaltChain replaces a
 // release plan and stops every validator at H. All nodes restart on the same
-// image with H in unsafe-skip-upgrades: the chain produces blocks past H, the
+// image and `--unsafe-skip-upgrades H`: the chain produces blocks past H, the
 // plan is gone (the release plan too, governance has to schedule it again),
 // state is the one before the halt and txs land. A second restart without the
 // skip keeps producing blocks. Then a governance proposal halts the chain at
@@ -54,6 +54,7 @@ func TestGuardianHaltChainRestart(t *testing.T) {
 	guardianMnemonic, guardianAddr := newAccount(t, chain.Bech32Prefix)
 	net := chain.Start(t, ctx,
 		chain.WithValidators(ghrValidators),
+		chain.WithSkipUpgradesSlot(),
 		chain.WithGenesis(cosmos.NewGenesisKV("app_state.guardian.params.guardian", guardianAddr)),
 	)
 	s := &guardianHaltRestartSuite{guardianChainHaltSuite: setupGuardianChainHalt(t, ctx, net.Chain, guardianMnemonic, guardianAddr)}
@@ -108,7 +109,7 @@ func (s *guardianHaltRestartSuite) guardianHalts(t *testing.T) {
 	require.Equal(t, s.halt, int64(p.Plan.Height))
 }
 
-// 3. Every node restarts the same image with H in unsafe-skip-upgrades.
+// 3. Every node restarts the same image with `--unsafe-skip-upgrades H`.
 // x/upgrade clears the plan at H instead of stopping: every validator goes
 // past H, no plan is left (the release plan the halt replaced is gone too),
 // the halt plan is not recorded as applied, the balances are the ones before
@@ -119,8 +120,8 @@ func (s *guardianHaltRestartSuite) restartSkippingH(t *testing.T) {
 	s.requireResumed(t, s.halt)
 }
 
-// 4. The runbook removes the flag on the next restart: with an empty skip
-// list every validator keeps producing blocks.
+// 4. The runbook removes the flag on the next restart: started without it,
+// every validator keeps producing blocks.
 func (s *guardianHaltRestartSuite) restartWithoutSkip(t *testing.T) {
 	height, err := s.bze.Height(s.ctx)
 	require.NoError(t, err)

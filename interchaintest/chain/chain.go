@@ -72,6 +72,7 @@ type spec struct {
 	genesis      []cosmos.GenesisKV
 	edits        []func(map[string]any) error
 	minGasPrices string
+	startArgs    []string
 }
 
 // Option customises BzeChainSpec.
@@ -97,6 +98,13 @@ func WithImage(tag string) Option {
 // Txs still pay GasPrices by default.
 func WithMinGasPrices(prices string) Option {
 	return func(s *spec) { s.minGasPrices = prices }
+}
+
+// WithSkipUpgradesSlot reserves a pair of start arguments that
+// RestartSkippingUpgrades turns into `--unsafe-skip-upgrades <heights>`. Until
+// then the pair is the default `--log_level info`, which changes nothing.
+func WithSkipUpgradesSlot() Option {
+	return func(s *spec) { s.startArgs = append(s.startArgs, skipSlotIdleFlag, skipSlotIdleValue) }
 }
 
 // WithGenesis appends genesis overrides, applied after DefaultGenesis().
@@ -142,18 +150,19 @@ func BzeChainSpec(opts ...Option) *interchaintest.ChainSpec {
 		ChainName: Name,
 		Version:   image.Version,
 		ChainConfig: ibc.ChainConfig{
-			Type:           "cosmos",
-			Name:           Name,
-			ChainID:        s.chainID,
-			Images:         []ibc.DockerImage{image},
-			Bin:            Bin,
-			Bech32Prefix:   Bech32Prefix,
-			Denom:          Denom,
-			CoinType:       "118",
-			GasPrices:      GasPrices,
-			GasAdjustment:  GasAdjustment,
-			TrustingPeriod: trustingPeriod,
-			ModifyGenesis:  modifyGenesis(s.genesis, s.edits),
+			Type:                "cosmos",
+			Name:                Name,
+			ChainID:             s.chainID,
+			Images:              []ibc.DockerImage{image},
+			Bin:                 Bin,
+			Bech32Prefix:        Bech32Prefix,
+			Denom:               Denom,
+			CoinType:            "118",
+			GasPrices:           GasPrices,
+			GasAdjustment:       GasAdjustment,
+			TrustingPeriod:      trustingPeriod,
+			ModifyGenesis:       modifyGenesis(s.genesis, s.edits),
+			AdditionalStartArgs: s.startArgs,
 			ConfigFileOverrides: map[string]any{
 				"config/config.toml": testutil.Toml{
 					"consensus": testutil.Toml{
