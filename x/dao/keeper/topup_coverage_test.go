@@ -396,3 +396,105 @@ func (suite *IntegrationTestSuite) TestTopUp_GenesisWithSeveralRecords() {
 	suite.requirePower(memberC, first, 40)
 	suite.requireTally(first, 100, 40, 0)
 }
+
+// Three proposals in voting, a top-up after each (records 11: 100, 13: 110,
+// 15: 120); one is closed: the oldest, the middle or the newest. memberA tops
+// up at 17 (no record: one is already at or after the newest open submit
+// height), P4 is submitted at 18 and memberA tops up at 19 (record 19: 140).
+// Two cleanups with limit 1 and one for the rest delete exactly the record
+// only the closed proposal read. Every proposal still in voting keeps its
+// weight, before and after the cleanups, and its vote counts it inside its
+// pinned denominator.
+// Catches: removeOpenSourceIndex (store_open_source.go) deleting an entry
+// other than the closed proposal's, e.g. the oldest: closing the middle one
+// then leaves P1 unindexed and the first cleanup deletes the record at 11
+// that P1 reads. And newestOpenHeight seeking forward (the oldest open
+// height) in afterSourceTopUp: the top-up at 19 then finds the record at 15
+// at or after it and writes nothing, so P4 counts 150.
+func (suite *IntegrationTestSuite) TestTopUp_ClosingProposalsOutOfOrder() {
+	for _, tc := range []struct {
+		desc    string
+		closed  int
+		deleted [3]uint64
+		left    []int64
+	}{
+		{desc: "oldest", closed: 0, deleted: [3]uint64{1, 0, 0}, left: []int64{13, 15, 19}},
+		{desc: "middle", closed: 1, deleted: [3]uint64{0, 1, 0}, left: []int64{11, 15, 19}},
+		{desc: "newest", closed: 2, deleted: [3]uint64{0, 0, 1}, left: []int64{11, 13, 19}},
+	} {
+		for _, src := range stakeSources {
+			suite.Run(src.name+" "+tc.desc+" closed", func() {
+				suite.SetupTest()
+				s := suite.createLiveStakeDao(1, []string{"1"}, stakeDenom)
+				suite.atBlock(5)
+				src.join(suite, s, memberA, 100)
+
+				var ids []uint64
+				weight := map[uint64]int64{}
+				denominator := map[uint64]int64{}
+				for i, height := range []int64{10, 12, 14} {
+					suite.atBlock(height)
+					id, err := suite.submit(memberB, 1, false)
+					suite.Require().NoError(err)
+					ids = append(ids, id)
+					weight[id] = 100 + 10*int64(i)
+					// memberA's stake plus memberB's 1 in each source
+					denominator[id] = weight[id] + 2
+					suite.atBlock(height + 1)
+					src.increase(suite, s, memberA, 10)
+				}
+				suite.Require().Equal([]int64{11, 13, 15}, suite.topUpHeights(string(src.source), memberA))
+				for _, id := range ids {
+					suite.requirePower(memberA, id, weight[id])
+				}
+
+				suite.atBlock(16)
+				suite.Require().NoError(suite.cancel(memberB, ids[tc.closed]))
+				open := map[uint64]bool{}
+				for i, id := range ids {
+					if i != tc.closed {
+						open[id] = true
+					}
+				}
+
+				suite.atBlock(17)
+				src.increase(suite, s, memberA, 10)
+				suite.Require().Equal([]int64{11, 13, 15}, suite.topUpHeights(string(src.source), memberA))
+				suite.atBlock(18)
+				p4, err := suite.submit(memberB, 1, false)
+				suite.Require().NoError(err)
+				open[p4] = true
+				weight[p4], denominator[p4] = 140, 142
+				suite.atBlock(19)
+				src.increase(suite, s, memberA, 10)
+				suite.Require().Equal([]int64{11, 13, 15, 19}, suite.topUpHeights(string(src.source), memberA))
+
+				requireOpenWeights := func() {
+					for id := range open {
+						suite.requirePower(memberA, id, weight[id])
+					}
+				}
+				requireOpenWeights()
+
+				suite.atBlock(20)
+				res := suite.cleanupTopUps(string(src.source), memberA, 0, 1)
+				suite.Require().Equal(&types.MsgCleanupTopUpRecordsResponse{Read: 1, Deleted: tc.deleted[0], NextStartHeight: 12}, res)
+				requireOpenWeights()
+				res = suite.cleanupTopUps(string(src.source), memberA, res.NextStartHeight, 1)
+				suite.Require().Equal(&types.MsgCleanupTopUpRecordsResponse{Read: 1, Deleted: tc.deleted[1], NextStartHeight: 14}, res)
+				requireOpenWeights()
+				res = suite.cleanupTopUps(string(src.source), memberA, res.NextStartHeight, 0)
+				suite.Require().Equal(&types.MsgCleanupTopUpRecordsResponse{Read: 2, Deleted: tc.deleted[2]}, res)
+				suite.Require().Equal(tc.left, suite.topUpHeights(string(src.source), memberA))
+				requireOpenWeights()
+
+				for id := range open {
+					suite.Require().NoError(suite.vote(memberA, id, types.VoteOption_YES))
+					suite.requireTally(id, weight[id], 0, 0)
+					suite.requireDenominator(id, denominator[id])
+					suite.requireInvariants(id, memberA)
+				}
+			})
+		}
+	}
+}
