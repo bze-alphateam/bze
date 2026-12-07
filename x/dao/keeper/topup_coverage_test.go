@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"cosmossdk.io/math"
+	storetypes "cosmossdk.io/store/types"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"go.uber.org/mock/gomock"
 
@@ -523,5 +524,102 @@ func (suite *IntegrationTestSuite) TestTopUpHook_InvalidAddressWhileAProposalIsO
 		res, err := suite.k.TopUpRecords(suite.ctx, &types.QueryTopUpRecordsRequest{Source: source})
 		suite.Require().NoError(err)
 		suite.Require().Empty(res.Records)
+	}
+}
+
+// gasOf runs f with a fresh gas meter on the suite context and returns the
+// gas f consumed.
+func (suite *IntegrationTestSuite) gasOf(f func()) uint64 {
+	saved := suite.ctx
+	suite.ctx = suite.ctx.WithGasMeter(storetypes.NewInfiniteGasMeter())
+	meter := suite.ctx.GasMeter()
+	f()
+	suite.ctx = saved
+
+	return meter.GasConsumed()
+}
+
+// earlierTopUps gives memberA, who staked 100 at 5, n top-up records on the
+// source at heights 100 and up, all of 100 so every stored value has the same
+// size, through the genesis import.
+func (suite *IntegrationTestSuite) earlierTopUps(src stakeSource, n int) {
+	records := make([]types.TopUpRecord, 0, n)
+	for i := 0; i < n; i++ {
+		records = append(records, types.TopUpRecord{Source: string(src.source), Address: memberA.String(), Height: int64(100 + i), Amount: math.NewInt(100)})
+	}
+	suite.k.SetAllTopUpRecords(suite.ctx, records)
+}
+
+// The top-up hook, the join hook and a vote do a fixed number of lookups:
+// their gas is the same with 1 earlier record of the voter as with 60. The
+// earlier records sit below the proposal's submit height, so each call seeks
+// past them; the stored values all have one size.
+// Catches: lastTopUp (the top-up and join hooks) or firstTopUpAtOrAfter (the
+// vote) in store_topup.go walking the pair's records instead of one seek,
+// e.g. a forward iteration to the last record, or a scan from the first
+// record up to the reference height.
+func (suite *IntegrationTestSuite) TestTopUp_LookupsDoNotGrowWithEarlierRecords() {
+	for _, src := range stakeSources {
+		suite.Run(src.name, func() {
+			measure := func(n int) (topUp, vote, join uint64) {
+				suite.SetupTest()
+				s := suite.createStakeDao()
+				stakeInBoth(s, memberB)
+				suite.atBlock(5)
+				src.join(suite, s, memberA, 100)
+				suite.earlierTopUps(src, n)
+				suite.atBlock(1000)
+				id, err := suite.submit(memberB, 1, false)
+				suite.Require().NoError(err)
+
+				suite.atBlock(1001)
+				topUp = suite.gasOf(func() { src.increase(suite, s, memberA, 1) })
+				suite.Require().Len(suite.topUpRecords(string(src.source), memberA), n+1)
+				vote = suite.gasOf(func() { suite.Require().NoError(suite.vote(memberA, id, types.VoteOption_YES)) })
+				suite.requireTally(id, 100, 0, 0)
+				join = suite.gasOf(func() { src.join(suite, s, memberA, 101) })
+				record, found := suite.k.GetJoinRecord(suite.ctx, src.source, memberA)
+				suite.Require().True(found)
+				suite.Require().Equal(int64(1001), record.Height)
+
+				return topUp, vote, join
+			}
+
+			topUpOne, voteOne, joinOne := measure(1)
+			topUpMany, voteMany, joinMany := measure(60)
+			suite.Require().Equal(topUpOne, topUpMany, "top-up hook gas")
+			suite.Require().Equal(voteOne, voteMany, "vote gas")
+			suite.Require().Equal(joinOne, joinMany, "join hook gas")
+		})
+	}
+}
+
+// A cleanup reads only its batch: with limit 2 and no proposal in voting it
+// reads and deletes two records, and its gas is the same whether the pair
+// holds 3 records or 60.
+// Catches: readTopUps (store_topup.go) reading every record of the pair and
+// cutting the list to the limit afterwards, or a cleanup that evaluates
+// records beyond the batch.
+func (suite *IntegrationTestSuite) TestCleanupTopUps_ReadsOnlyTheBatch() {
+	for _, src := range stakeSources {
+		suite.Run(src.name, func() {
+			measure := func(n int) uint64 {
+				suite.SetupTest()
+				s := suite.createStakeDao()
+				suite.atBlock(5)
+				src.join(suite, s, memberA, 100)
+				suite.earlierTopUps(src, n)
+				suite.atBlock(200)
+
+				var res *types.MsgCleanupTopUpRecordsResponse
+				gas := suite.gasOf(func() { res = suite.cleanupTopUps(string(src.source), memberA, 0, 2) })
+				suite.Require().Equal(&types.MsgCleanupTopUpRecordsResponse{Read: 2, Deleted: 2, NextStartHeight: 102}, res)
+				suite.Require().Len(suite.topUpRecords(string(src.source), memberA), n-2)
+
+				return gas
+			}
+
+			suite.Require().Equal(measure(3), measure(60), "cleanup gas")
+		})
 	}
 }
