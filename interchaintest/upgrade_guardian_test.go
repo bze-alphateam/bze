@@ -26,7 +26,7 @@ const (
 	upGdnTightRecv = 1
 
 	upGdnMultiSendURL = "/cosmos.bank.v1beta1.MsgMultiSend"
-	upGdnCircuit      = "circuit breaker disables execution of this message: " + upGdnMultiSendURL
+	upGdnCircuit      = "tx type not allowed" // x/circuit's ante refusal of a disabled message at CheckTx
 )
 
 // v830GuardianSwitches runs the guardian's switches once on the upgraded
@@ -174,6 +174,7 @@ func (g *upGuardianSuite) disableMessage(t *testing.T) {
 	reason, err := helpers.RejectionReason(res, err)
 	require.NoError(t, err)
 	require.Contains(t, reason, upGdnCircuit)
+	require.Zero(t, res.Height, "refused at CheckTx, not included in a block")
 	require.Equal(t, before, g.balance(t, alice, chain.Denom), "the disabled MsgMultiSend sent nothing")
 
 	g.exec(t, g.carol, "bank", "send", carol, alice, coinStr(upGdnBankSend, chain.Denom))
