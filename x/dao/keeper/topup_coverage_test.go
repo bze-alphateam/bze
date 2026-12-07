@@ -704,3 +704,49 @@ func (suite *IntegrationTestSuite) TestTopUp_SameBlockExitCleanRejoinOnUnusedSou
 		})
 	}
 }
+
+// zeroTopUp calls the source's top-up hook with no stake before the top-up
+// (x/rewards never sends that), which records 0.
+func (suite *IntegrationTestSuite) zeroTopUp(src stakeSource, addr sdk.AccAddress, amount int64) {
+	if src.name == stakeSources[0].name {
+		suite.Require().NoError(suite.k.StakingRewardHooks().AfterStakingRewardIncrease(suite.ctx, "1", addr.String(), math.NewInt(amount), math.NewInt(amount), stakeDenom))
+		return
+	}
+
+	suite.Require().NoError(suite.k.DenomRewardHooks().AfterDenomRewardIncrease(suite.ctx, stakeDenom, addr.String(), math.NewInt(amount), math.NewInt(amount)))
+}
+
+// A zero-amount record on one source and real stake on the other: the vote
+// counts the other source only, with one share, and the exported genesis
+// validates (I3: every share positive).
+// Catches: the `!amount.IsPositive()` return after the cap dropped from
+// eligibleWeight (eligibility.go): the ballot then holds a share of 0, and
+// the export fails I3.
+func (suite *IntegrationTestSuite) TestTopUp_ZeroRecordLeavesOneShare() {
+	for i, src := range stakeSources {
+		other := stakeSources[1-i]
+		suite.Run(src.name, func() {
+			suite.SetupTest()
+			s := suite.createStakeDao()
+			stakeInBoth(s, memberB)
+			suite.atBlock(5)
+			src.join(suite, s, memberA, 20)
+			other.join(suite, s, memberA, 30)
+			suite.atBlock(10)
+			id, err := suite.submit(memberB, 1, false)
+			suite.Require().NoError(err)
+
+			suite.atBlock(11)
+			suite.zeroTopUp(src, memberA, 20)
+			suite.Require().Equal([]types.TopUpRecord{{Source: string(src.source), Address: memberA.String(), Height: 11, Amount: math.ZeroInt()}}, suite.topUpRecords(string(src.source), memberA))
+			suite.requirePower(memberA, id, 30)
+			suite.Require().NoError(suite.vote(memberA, id, types.VoteOption_YES))
+			suite.requireTally(id, 30, 0, 0)
+			ballot, found := suite.k.GetBallot(suite.ctx, id, memberA)
+			suite.Require().True(found)
+			suite.Require().Equal([]types.BallotShare{{Source: string(other.source), Amount: math.NewInt(30)}}, ballot.Shares)
+			suite.requireInvariants(id, memberA)
+			suite.Require().NoError(dao.ExportGenesis(suite.ctx, suite.k).Validate())
+		})
+	}
+}
