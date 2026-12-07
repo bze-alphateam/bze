@@ -170,12 +170,14 @@ func (g *upGuardianSuite) disableMessage(t *testing.T) {
 	require.Equal(t, []string{upGdnMultiSendURL}, disabled.DisabledList)
 
 	before = g.balance(t, alice, chain.Denom)
+	carolBefore := g.balance(t, carol, chain.Denom)
 	res, err = helpers.ExecMsgs(g.ctx, g.bze, g.carol, []helpers.TxOption{helpers.WithGas(upGdnGas)}, multiSend)
 	reason, err := helpers.RejectionReason(res, err)
 	require.NoError(t, err)
 	require.Contains(t, reason, upGdnCircuit)
 	require.Zero(t, res.Height, "refused at CheckTx, not included in a block")
 	require.Equal(t, before, g.balance(t, alice, chain.Denom), "the disabled MsgMultiSend sent nothing")
+	require.Equal(t, carolBefore, g.balance(t, carol, chain.Denom), "carol paid no fee")
 
 	g.exec(t, g.carol, "bank", "send", carol, alice, coinStr(upGdnBankSend, chain.Denom))
 	require.Equal(t, before.AddRaw(upGdnBankSend), g.balance(t, alice, chain.Denom), "MsgSend still lands")

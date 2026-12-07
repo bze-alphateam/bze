@@ -161,12 +161,14 @@ func (c *councilSuite) councilDisables(t *testing.T) {
 // failed" is the reason of any handler error, so it does not prove the
 // breaker by itself: the retry after the reset in step 6 does.
 func (c *councilSuite) sendFails(t *testing.T) {
+	rcptUbze := c.bal(t, c.rcpt.FormattedAddress(), chain.Denom)
 	res, err := helpers.ExecMsgs(c.ctx, c.bze, c.rcpt, []helpers.TxOption{helpers.WithGas(daoRefuseGas)},
 		bankSend(c.rcpt.FormattedAddress(), c.anyone.FormattedAddress(), ubze(1)))
 	reason, err := helpers.RejectionReason(res, err)
 	require.NoError(t, err)
 	require.Contains(t, reason, gcdCircuit, "a user's MsgSend is refused by the breaker")
 	require.Zero(t, res.Height, "refused at CheckTx, not included in a block")
+	require.Equal(t, rcptUbze, c.bal(t, c.rcpt.FormattedAddress(), chain.Denom), "the sender paid no fee")
 
 	send := bankSend(c.dao.addr, c.rcpt.FormattedAddress(), ubze(gcdSend))
 	pid := c.submit(t, c.members[0], c.dao, "council send", []map[string]any{send}, "--expedited")
