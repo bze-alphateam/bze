@@ -2,8 +2,12 @@ module github.com/bze-alphateam/bze
 
 go 1.26.11
 
-// replace broken goleveldb
-replace github.com/syndtr/goleveldb => github.com/syndtr/goleveldb v1.0.1-0.20210819022825-2ae1ddf74ef7
+replace (
+	// RPC/archive nodes only: tx_search loads only the requested page, rpc.timeout_search, height seek.
+	github.com/cometbft/cometbft => github.com/bze-alphateam/cometbft v0.38.27-bze-archive.1
+	// replace broken goleveldb
+	github.com/syndtr/goleveldb => github.com/syndtr/goleveldb v1.0.1-0.20210819022825-2ae1ddf74ef7
+)
 
 require (
 	cosmossdk.io/api v0.9.2
