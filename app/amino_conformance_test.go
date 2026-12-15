@@ -139,6 +139,9 @@ func TestAminoJSONSignDocFixtures(t *testing.T) {
 	got := encodeAminoFixture(t, fixture)
 	path := filepath.FromSlash(aminoFixtureFile)
 	if os.Getenv(aminoUpdateEnv) == "1" {
+		if os.Getenv("CI") != "" {
+			t.Fatalf("%s=1 is refused under CI: the fixtures are regenerated locally and committed", aminoUpdateEnv)
+		}
 		require.NoError(t, os.MkdirAll(filepath.Dir(path), 0o755))
 		require.NoError(t, os.WriteFile(path, got, 0o644))
 		t.Logf("wrote %d cases to %s", len(fixture.Cases), path)
@@ -273,24 +276,31 @@ func bzeAminoMsgNames(t *testing.T, bApp *app.App) map[protoreflect.FullName]str
 	return names
 }
 
-// requireAminoCoverage asserts that every BZE amino name found in the registered proto
-// files has at least a zero and a full case, read back from the encoded amino messages.
+// requireAminoCoverage asserts that every registered BZE message has a zero and a full
+// case, each signed under the message's own amino name.
 func requireAminoCoverage(t *testing.T, cases []aminoFixtureCase, required map[protoreflect.FullName]string) {
 	t.Helper()
-	variants := map[string]map[string]bool{}
+	// amino type of each case, keyed by proto full name (the case name before its last "/")
+	// and variant, so two messages sharing an amino name cannot cover each other
+	variants := map[string]map[string]string{}
 	for _, c := range cases {
 		var msg struct {
 			Type string `json:"type"`
 		}
 		require.NoError(t, json.Unmarshal(c.AminoMsg, &msg), c.Name)
-		if variants[msg.Type] == nil {
-			variants[msg.Type] = map[string]bool{}
+		cut := strings.LastIndex(c.Name, "/")
+		full, variant := c.Name[:cut], c.Name[cut+1:]
+		if variants[full] == nil {
+			variants[full] = map[string]string{}
 		}
-		variants[msg.Type][c.Name[strings.LastIndex(c.Name, "/")+1:]] = true
+		variants[full][variant] = msg.Type
 	}
 	for full, name := range required {
-		require.True(t, variants[name]["zero"], "%s (%s) has no zero case", name, full)
-		require.True(t, variants[name]["full"], "%s (%s) has no full case", name, full)
+		for _, variant := range []string{"zero", "full"} {
+			got, ok := variants[string(full)][variant]
+			require.True(t, ok, "%s has no %s case", full, variant)
+			require.Equal(t, name, got, "%s/%s is not signed under its amino name", full, variant)
+		}
 	}
 }
 
