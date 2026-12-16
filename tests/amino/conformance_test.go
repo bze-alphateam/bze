@@ -1,4 +1,4 @@
-package app_test
+package amino_test
 
 import (
 	"bytes"
@@ -41,9 +41,9 @@ import (
 // sign in amino mode (every Ledger user) must produce these bytes byte for byte.
 //
 // `go test` rebuilds the fixtures in memory and fails on any difference from the committed
-// file; UPDATE_AMINO_FIXTURES=1 rewrites the file instead. See testdata/amino-json/README.md.
+// file; UPDATE_AMINO_FIXTURES=1 rewrites the file instead. See testdata/README.md.
 const (
-	aminoFixtureFile = "testdata/amino-json/sign_docs.json"
+	aminoFixtureFile = "testdata/sign_docs.json"
 	aminoUpdateEnv   = "UPDATE_AMINO_FIXTURES"
 
 	aminoChainID       = "beezee-1"

@@ -1,4 +1,4 @@
-package app_test
+package amino_test
 
 import (
 	"bytes"
