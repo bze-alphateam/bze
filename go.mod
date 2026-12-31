@@ -2,8 +2,13 @@ module github.com/bze-alphateam/bze
 
 go 1.26.11
 
-// replace broken goleveldb
-replace github.com/syndtr/goleveldb => github.com/syndtr/goleveldb v1.0.1-0.20210819022825-2ae1ddf74ef7
+replace (
+	// Outbound-only validators: CometBFT v0.38.27 plus the fix of cometbft/cometbft#6258 (a persistent
+	// peer that fails while it is being added is dialed again). Not for nodes that accept inbound connections.
+	github.com/cometbft/cometbft => github.com/faneaatiku/cometbft v0.38.27-bze-validator.1
+	// replace broken goleveldb
+	github.com/syndtr/goleveldb => github.com/syndtr/goleveldb v1.0.1-0.20210819022825-2ae1ddf74ef7
+)
 
 require (
 	cosmossdk.io/api v0.9.2
